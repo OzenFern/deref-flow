@@ -1,0 +1,12 @@
+# JetBrains IDE
+.idea/
+
+# VS Code
+.vscode/
+.history/
+
+# Zed
+.zed/
+
+# Environment Variables
+.env
