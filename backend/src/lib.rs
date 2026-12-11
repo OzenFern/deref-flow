@@ -1,6 +1,7 @@
 pub mod app;
 pub mod config;
 mod errors;
+mod features;
 mod infrastructure;
 mod state;
 
