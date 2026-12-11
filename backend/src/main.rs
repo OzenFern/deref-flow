@@ -1,46 +1,25 @@
-mod app;
-
-use crate::app::init_router;
-use tokio::signal;
+use anyhow::{Context, Result};
+use deref_flow::{AppState, app::create_app, config::Config, db::init_db, shutdown_signal};
 
 #[tokio::main]
-async fn main() {
-    dotenvy::dotenv().ok();
+async fn main() -> Result<()> {
+    let config = Config::load()?;
 
-    let app = init_router();
-
-    let port = dotenvy::var("PORT").unwrap_or_else(|_| "3000".to_string());
-    let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}"))
+    let db_pool = init_db(config.database_url.as_str())
         .await
-        .unwrap();
+        .context("Could not initialize database")?;
 
-    println!("deref-flow running at http://localhost:{port}");
+    let app = create_app(AppState { db_pool });
+
+    let listener = tokio::net::TcpListener::bind(config.server_addr)
+        .await
+        .context("Couldn't bind to port")?;
+
+    println!("deref-flow listening on {}", config.server_addr);
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await
-        .unwrap();
-}
+        .context("Couldn't run server")?;
 
-async fn shutdown_signal() {
-    let ctrl_c = async {
-        signal::ctrl_c()
-            .await
-            .expect("failed to install CTRL+C signal handler");
-    };
-
-    #[cfg(unix)]
-    let terminate = async {
-        tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
-            .unwrap()
-            .recv()
-            .await;
-    };
-
-    #[cfg(not(unix))]
-    let terminate = std::future::pending::<()>();
-
-    tokio::select! {
-        _ = ctrl_c => println!("received Ctrl-C"),
-        _ = terminate => println!("received SIGTERM"),
-    }
+    Ok(())
 }

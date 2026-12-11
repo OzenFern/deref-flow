@@ -8,10 +8,24 @@ description = "Backend for DerefFlow, a URL shortener built with Axum and Postgr
 publish = false
 
 [dependencies]
+# Web framework
 axum = "0.8"
 tokio = {version = "1.54", features = ["full"]}
+
+# Serialization
 serde = {version = "1", features = ["derive"] }
 
-anyhow = "1"
+# Database
+sqlx = { version = "0.9", features = [
+    "runtime-tokio",
+    "tls-rustls",
+    "postgres",
+    "uuid",
+    "chrono",
+    "macros",
+    "migrate"
+] }
 
+# Utilities
+anyhow = "1"
 dotenvy = "0.15"
