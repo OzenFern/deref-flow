@@ -3,9 +3,10 @@ pub mod config;
 mod infrastructure;
 mod state;
 
-pub use infrastructure::db;
+pub use infrastructure::{db, logging};
 pub use state::AppState;
-
+use tracing::instrument;
+#[instrument]
 pub async fn shutdown_signal() {
     let ctrl_c = async {
         tokio::signal::ctrl_c()

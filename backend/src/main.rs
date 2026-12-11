@@ -1,10 +1,14 @@
 use anyhow::{Context, Result};
+use deref_flow::logging::logger;
 use deref_flow::{AppState, app::create_app, config::Config, db::init_db, shutdown_signal};
+use tracing::info;
 
 #[tokio::main]
 async fn main() -> Result<()> {
     let config = Config::load()?;
 
+    // Setup guard for file logging
+    let _guard = logger(config.rust_log).context("Failed to create logger")?;
     let db_pool = init_db(config.database_url.as_str())
         .await
         .context("Could not initialize database")?;
@@ -15,7 +19,7 @@ async fn main() -> Result<()> {
         .await
         .context("Couldn't bind to port")?;
 
-    println!("deref-flow listening on {}", config.server_addr);
+    info!("deref-flow listening on {}", config.server_addr);
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await
