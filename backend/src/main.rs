@@ -19,7 +19,7 @@ async fn main() -> Result<()> {
         .await
         .context("Couldn't bind to port")?;
 
-    info!("deref-flow listening on {}", config.server_addr);
+    info!("deref-flow listening on http://{}", config.server_addr);
     axum::serve(listener, app)
         .with_graceful_shutdown(shutdown_signal())
         .await
