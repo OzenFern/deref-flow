@@ -1,6 +1,7 @@
 use anyhow::{Context, Result};
-use deref_flow::logging::logger;
-use deref_flow::{AppState, app::create_app, config::Config, db::init_db, shutdown_signal};
+use deref_flow::{
+    AppState, app::create_app, config::Config, init_db, logger, session_layer, shutdown_signal,
+};
 use tracing::info;
 
 #[tokio::main]
@@ -13,7 +14,13 @@ async fn main() -> Result<()> {
         .await
         .context("Could not initialize database")?;
 
-    let app = create_app(AppState { db_pool });
+    let (session_layer, deletion_task) = session_layer(db_pool.clone(), config.cookie_secure)
+        .await
+        .context("Could not initialize session layer")?;
+
+    let state = AppState { db_pool };
+
+    let app = create_app(state, session_layer);
 
     let listener = tokio::net::TcpListener::bind(config.server_addr)
         .await
@@ -24,6 +31,10 @@ async fn main() -> Result<()> {
         .with_graceful_shutdown(shutdown_signal())
         .await
         .context("Couldn't run server")?;
+
+    deletion_task.abort();
+
+    info!("Shutdown complete");
 
     Ok(())
 }

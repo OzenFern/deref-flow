@@ -5,7 +5,7 @@ mod features;
 mod infrastructure;
 mod state;
 
-pub use infrastructure::{db, logging};
+pub use infrastructure::{init_db, logger, session_layer};
 pub use state::AppState;
 use tracing::instrument;
 #[instrument]
@@ -19,7 +19,7 @@ pub async fn shutdown_signal() {
     #[cfg(unix)]
     let terminate = async {
         tokio::signal::unix::signal(tokio::signal::unix::SignalKind::terminate())
-            .unwrap()
+            .expect("failed to install signal handler")
             .recv()
             .await;
     };
