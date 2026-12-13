@@ -51,3 +51,61 @@ impl IntoResponse for AppError {
         (code, Json(body)).into_response()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::AppError;
+    use axum::{body::to_bytes, http::StatusCode, response::IntoResponse};
+    use serde_json::{Value, json};
+
+    async fn response(error: AppError) -> (StatusCode, Value) {
+        let response = error.into_response();
+        let status = response.status();
+        let body = to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("response body should be readable");
+
+        (
+            status,
+            serde_json::from_slice(&body).expect("response should be JSON"),
+        )
+    }
+
+    #[tokio::test]
+    async fn client_errors_keep_their_status_and_message() {
+        for (error, expected_status, expected_message) in [
+            (AppError::NotFound, StatusCode::NOT_FOUND, "Item not found"),
+            (
+                AppError::BadRequest("Invalid input".into()),
+                StatusCode::BAD_REQUEST,
+                "Invalid input",
+            ),
+            (
+                AppError::Unauthorized("Invalid credentials".into()),
+                StatusCode::UNAUTHORIZED,
+                "Invalid credentials",
+            ),
+            (
+                AppError::Conflict("Already exists".into()),
+                StatusCode::CONFLICT,
+                "Already exists",
+            ),
+        ] {
+            let (status, body) = response(error).await;
+
+            assert_eq!(status, expected_status);
+            assert_eq!(body, json!({"error": expected_message}));
+        }
+    }
+
+    #[tokio::test]
+    async fn internal_errors_do_not_expose_details_to_clients() {
+        let (status, body) = response(AppError::InternalServerError(anyhow::anyhow!(
+            "sensitive database detail"
+        )))
+        .await;
+
+        assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR);
+        assert_eq!(body, json!({"error": "Internal server error"}));
+    }
+}

@@ -25,3 +25,33 @@ pub fn verify_password(password: &str, hash: &str) -> Result<bool> {
         Err(e) => Err(e).context("Failed to verify password"),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{DUMMY_PASSWORD_HASH, hash_password, verify_password};
+
+    #[test]
+    fn hashed_password_verifies_only_for_the_original_password() {
+        let password = "correct horse battery staple";
+        let hash = hash_password(password).expect("password should hash");
+
+        assert!(verify_password(password, &hash).expect("hash should verify"));
+        assert!(!verify_password("different password", &hash).expect("hash should verify"));
+    }
+
+    #[test]
+    fn invalid_hash_is_reported_as_an_error() {
+        let error = verify_password("password", "not-a-password-hash")
+            .expect_err("malformed hashes must not verify");
+
+        assert!(error.to_string().contains("Invalid hash"));
+    }
+
+    #[test]
+    fn dummy_hash_is_a_valid_argon2_hash() {
+        assert!(
+            !verify_password("any password", DUMMY_PASSWORD_HASH)
+                .expect("dummy hash should be valid")
+        );
+    }
+}
