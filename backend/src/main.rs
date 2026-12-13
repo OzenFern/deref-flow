@@ -18,7 +18,10 @@ async fn main() -> Result<()> {
         .await
         .context("Could not initialize session layer")?;
 
-    let state = AppState { db_pool };
+    let state = AppState {
+        db_pool,
+        base_url: config.base_url,
+    };
 
     let app = create_app(state, session_layer);
 

@@ -1,11 +1,13 @@
-use super::*;
-use crate::AppState;
-use crate::errors::AppError;
+use super::{
+    model::{CurrentUser, LoginRequest, RegisterRequest, UserCredentials},
+    password::{DUMMY_PASSWORD_HASH, hash_password, verify_password},
+    session::{create_session, destroy_session},
+};
+use crate::{AppError, AppState};
 use anyhow::Context;
 use axum::{Json, extract::State, http::StatusCode};
 use tower_sessions::Session;
 use tracing::instrument;
-use uuid::Uuid;
 use validator::Validate;
 
 #[instrument(skip_all)]

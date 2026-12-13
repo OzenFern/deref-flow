@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT original_url FROM short_urls\n         WHERE short_code = $1 AND is_active = TRUE\n         AND (expires_at IS NULL OR expires_at > NOW())",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "original_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "short_urls",
+            "name": "original_url"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8d409eb4fe9ad779b6f33798de5365afa4d4216a844b6f773adfa254abacbc4f"
+}

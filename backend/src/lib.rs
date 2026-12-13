@@ -5,9 +5,10 @@ mod features;
 mod infrastructure;
 mod state;
 
+pub use errors::AppError;
 pub use infrastructure::{init_db, logger, session_layer};
 pub use state::AppState;
-use tracing::instrument;
+use tracing::{info, instrument};
 #[instrument]
 pub async fn shutdown_signal() {
     let ctrl_c = async {
@@ -28,7 +29,7 @@ pub async fn shutdown_signal() {
     let terminate = std::future::pending::<()>();
 
     tokio::select! {
-        _ = ctrl_c => println!("received Ctrl-C"),
-        _ = terminate => println!("received SIGTERM"),
+        _ = ctrl_c => info!("received Ctrl-C"),
+        _ = terminate => info!("received SIGTERM"),
     }
 }

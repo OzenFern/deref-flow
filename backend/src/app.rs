@@ -1,6 +1,5 @@
-use crate::errors::AppError;
-use crate::features::{auth_router, health_router};
-use crate::state::AppState;
+use crate::features::{auth_router, health_router, urls_router};
+use crate::{AppError, AppState};
 use axum::{Router, routing::get};
 use tower_http::trace::TraceLayer;
 use tower_sessions::SessionManagerLayer;
@@ -13,8 +12,9 @@ pub fn create_app(state: AppState, session_layer: SessionManagerLayer<PostgresSt
         .route("/", get(|| async { "Hello, Deref Flow!" }))
         .nest("/health", health_router())
         .nest("/auth", auth_router())
+        .merge(urls_router())
         .fallback(|| async { AppError::RouteNotFound })
-        .with_state(state.clone())
+        .with_state(state)
         .layer(session_layer)
         .layer(TraceLayer::new_for_http())
 }
