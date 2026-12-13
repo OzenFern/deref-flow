@@ -10,3 +10,6 @@
 
 # Environment Variables
 .env
+
+# Junie AI
+/.junie/plans
