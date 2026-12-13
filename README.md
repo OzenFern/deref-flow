@@ -2,21 +2,46 @@
 
 A URL shortener project with a Rust/Axum backend.
 
-> **Status: work in progress.** The backend currently provides a root greeting, health endpoints, and authentication routes for registration, login, and logout. PostgreSQL migrations define users and short URLs, but link creation and redirects are not implemented yet.
+> **Status: work in progress.** The backend provides registration/login/logout, health checks, authenticated short-link creation, and public redirects backed by PostgreSQL. Link management, a frontend, and analytics are still planned.
 
 See the [project roadmap](ROADMAP.md) for the current snapshot, next milestone, and planned acceptance checks.
+
+## Implemented API
+
+### Auth
+
+Session-cookie auth under `/auth`. Requests and responses are JSON; failures return `{"error":"..."}`.
+
+- `POST /auth/register` accepts `{"email":"user@example.com","password":"at-least-8-chars"}` and returns `201` with `{"user_id":"..."}`. Duplicate emails return `409`.
+- `POST /auth/login` accepts the same shape and returns `200` with `{"user_id":"..."}`. Bad credentials return `401`.
+- `POST /auth/logout` destroys the session and returns `204`.
+
+### URLs
+
+- `POST /api/v1/urls` requires an authenticated session and accepts `{"url":"https://example.com"}`. It returns `201` with `{"code":"..."}`. Destinations must be HTTP(S), at most 2048 characters, and must not share the configured `BASE_URL` origin.
+- `GET /{short_code}` is public and returns a temporary `307` redirect for active, unexpired links. Unknown, disabled, and expired codes return `404`.
+- Creation relies on the existing `SameSite=Lax` session cookie and JSON-only request body for CSRF mitigation; cross-origin CORS is not enabled.
+
+### Health
+
+- `GET /health/live` returns `200` with `{"status":"alive","timestamp":"..."}`.
+- `GET /health/ready` runs `SELECT 1` against PostgreSQL and returns `200`/`503` with `{"status":"ready"|"not_ready","timestamp":"...","database":{"status":"up"|"down","latency_ms":N}}`.
 
 ## Project structure
 
 ```text
 deref-flow/
-├── backend/    # Rust/Axum API, PostgreSQL migrations, and tests
+├── backend/    # Rust/Axum API, PostgreSQL migrations, sqlx offline query data, and tests
 └── infra/      # Docker Compose for local PostgreSQL
 ```
 
 ## Getting started
 
-Application setup instructions are still pending. The local Compose configuration provides PostgreSQL; see `infra/compose.yml` for its required environment variables.
+1. Copy `backend/.env.example` to `backend/.env` and adjust values. `BASE_URL` must be the public HTTP(S) origin of the shortener (used to reject self-referential destinations); set `COOKIE_SECURE=true` when serving over HTTPS.
+2. Start PostgreSQL: `docker compose -f infra/compose.yml up -d` (uses the `POSTGRES_*` variables).
+3. Run the API: `cargo run --manifest-path backend/Cargo.toml`. Migrations run automatically on startup.
+
+SQL queries are compile-time checked. With `DATABASE_URL` reachable, `cargo check` verifies them against the live database; `backend/.sqlx` contains offline metadata so `SQLX_OFFLINE=true cargo check` also works. After changing a query, regenerate the offline metadata with `cd backend && cargo sqlx prepare`.
 
 ## License
 

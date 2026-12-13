@@ -2,15 +2,17 @@
 
 ## Current status
 
-The repository has a Rust/Axum backend with a root greeting, health endpoints, and authentication routes for registration, login, and logout. PostgreSQL migrations define users and short URLs; each short URL already has a required owner, a globally unique short code, a destination URL, expiry data, and an active-state field. `infra/compose.yml` provides PostgreSQL for local development.
+The repository has a Rust/Axum backend with a root greeting, liveness/readiness health endpoints, session-based authentication (register, login, logout), authenticated short-link creation, and a public redirect. PostgreSQL migrations define users and short URLs; each short URL has a required owner, a globally unique short code, a destination URL, expiry data, and an active-state field. `infra/compose.yml` provides PostgreSQL for local development.
 
-There is not yet a links router or redirect handler, and the repository has no frontend directory. The next goal is a useful, authenticated link-creation flow with a public redirect; Redis, analytics, and a polished UI are not prerequisites.
+SQL queries use `sqlx` compile-time-checked macros with offline metadata committed under `backend/.sqlx`, so builds work without a live database (`SQLX_OFFLINE=true`). Logging writes structured JSONL files under `backend/logs/` alongside terminal output, and the server shuts down gracefully on `Ctrl-C`/`SIGTERM`. Unit tests cover config validation, error responses, password hashing, request validation, URL normalization, health payloads, and route auth rejection (19 tests).
+
+The create-and-redirect implementation is in place and the repository has no frontend directory yet. Redis, analytics, and a polished UI were not prerequisites; PostgreSQL-backed end-to-end verification remains before treating this milestone as fully validated.
 
 ## Milestones
 
-### 1. First working link — next
+### 1. First working link — implementation in place
 
-Implement authenticated short-link creation backed by PostgreSQL and a public redirect endpoint. Validate destination URLs and requested codes, handle short-code collisions, and use the existing user ownership model. Keep the redirect path independent of Redis and analytics.
+Provide authenticated short-link creation backed by PostgreSQL and a public redirect endpoint. Validate HTTP(S) destinations, generate random short codes with bounded collision retries, and use the existing user ownership model. Keep the redirect path independent of Redis and analytics.
 
 **Done when:**
 - An authenticated user can create a link, and an unauthenticated visitor can follow its short code to the destination.
@@ -52,9 +54,9 @@ Add bounded click-event processing with explicit decisions about event durabilit
 - Integration checks cover the release-critical flows, and deployment and rollback procedures are documented and exercised.
 - Operational configuration and security risks are reviewed before release; secrets are not committed.
 
-## Decisions to settle before implementation
+## Decisions
 
-- Choose the redirect status code and whether redirects are temporary or permanent.
-- Define the public response for unknown, disabled, and expired codes.
-- Decide whether users may request custom short codes and how URL normalization and allowed schemes work.
+- Redirects use temporary status `307`.
+- Unknown, disabled, and expired codes all return `404`.
+- Creation trims the submitted destination, allows only HTTP(S) URLs up to 2048 characters, rejects the configured `BASE_URL` origin, and currently generates random codes only; custom aliases are not implemented.
 - Before analytics, decide event durability, retention, and privacy requirements; before caching, define acceptable stale-data behavior.
