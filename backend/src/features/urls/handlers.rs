@@ -6,11 +6,10 @@ use axum::{
     response::Redirect,
 };
 use tracing::instrument;
-use validator::Validate;
 
 use super::{
     model::{OriginalUrl, ShortCode},
-    service::{create_short_url, get_active_destination, normalize_destination_url},
+    service::{create_short_url, get_active_destination, parse_destination},
 };
 
 #[instrument(skip_all)]
@@ -19,11 +18,7 @@ pub async fn create_url(
     State(state): State<AppState>,
     Json(payload): Json<OriginalUrl>,
 ) -> Result<(StatusCode, Json<ShortCode>), AppError> {
-    let payload = OriginalUrl {
-        url: payload.url.trim().to_owned(),
-    };
-    payload.validate()?;
-    let destination = normalize_destination_url(&payload.url, &state.base_url)?;
+    let destination = parse_destination(payload, &state.base_url)?;
 
     let code = create_short_url(&state.db_pool, current_user.user_id, &destination).await?;
 

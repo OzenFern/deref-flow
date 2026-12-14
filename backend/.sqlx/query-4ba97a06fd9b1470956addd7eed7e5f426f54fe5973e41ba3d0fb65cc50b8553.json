@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE short_urls SET is_active = FALSE\n         WHERE user_id = $1 AND short_code = $2 AND is_active = TRUE",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4ba97a06fd9b1470956addd7eed7e5f426f54fe5973e41ba3d0fb65cc50b8553"
+}

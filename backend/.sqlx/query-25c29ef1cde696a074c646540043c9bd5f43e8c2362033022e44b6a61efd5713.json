@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT short_code AS code, original_url FROM short_urls\n         WHERE user_id = $1 AND is_active = TRUE\n         ORDER BY created_at DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "short_urls",
+            "name": "short_code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "original_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "short_urls",
+            "name": "original_url"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "25c29ef1cde696a074c646540043c9bd5f43e8c2362033022e44b6a61efd5713"
+}

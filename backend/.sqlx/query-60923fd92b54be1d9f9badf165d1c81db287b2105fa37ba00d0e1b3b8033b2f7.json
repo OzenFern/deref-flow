@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE short_urls SET original_url = $3\n         WHERE user_id = $1 AND short_code = $2 AND is_active = TRUE\n         RETURNING short_code AS code, original_url",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "code",
+        "type_info": "Varchar",
+        "origin": {
+          "Table": {
+            "table": "short_urls",
+            "name": "short_code"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "original_url",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "short_urls",
+            "name": "original_url"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "60923fd92b54be1d9f9badf165d1c81db287b2105fa37ba00d0e1b3b8033b2f7"
+}
