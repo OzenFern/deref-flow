@@ -2,12 +2,15 @@ use crate::features::{auth_router, health_router, urls_router};
 use crate::{AppError, AppState};
 use axum::{Router, routing::get};
 use tower_http::trace::TraceLayer;
-use tower_sessions::SessionManagerLayer;
-use tower_sessions_sqlx_store::PostgresStore;
+use tower_sessions::{SessionManagerLayer, SessionStore, service::CookieController};
 use tracing::instrument;
 
 #[instrument(skip_all)]
-pub fn create_app(state: AppState, session_layer: SessionManagerLayer<PostgresStore>) -> Router {
+pub fn create_app<Store, C>(state: AppState, session_layer: SessionManagerLayer<Store, C>) -> Router
+where
+    Store: SessionStore + Clone,
+    C: CookieController + Sync,
+{
     Router::new()
         .route("/", get(|| async { "Hello, Deref Flow!" }))
         .nest("/health", health_router())
