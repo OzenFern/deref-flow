@@ -23,7 +23,7 @@ jobs:
       # Use committed sqlx offline query metadata; no database in CI.
       SQLX_OFFLINE: "true"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
