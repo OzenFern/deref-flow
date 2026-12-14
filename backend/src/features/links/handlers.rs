@@ -40,15 +40,9 @@ pub async fn create_link(
 ) -> Result<(StatusCode, Json<ShortLink>), AppError> {
     let destination = parse_destination(payload, &state.base_url)?;
 
-    let code = service::create_link(&state.db_pool, current_user.user_id, &destination).await?;
+    let link = service::create_link(&state.db_pool, current_user.user_id, &destination).await?;
 
-    Ok((
-        StatusCode::CREATED,
-        Json(ShortLink {
-            code,
-            original_url: destination,
-        }),
-    ))
+    Ok((StatusCode::CREATED, Json(link)))
 }
 
 #[instrument(skip_all)]

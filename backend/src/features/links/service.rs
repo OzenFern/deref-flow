@@ -7,7 +7,7 @@ use sqlx::PgPool;
 pub async fn list_links(pool: &PgPool, user_id: Uuid) -> Result<Vec<ShortLink>, AppError> {
     Ok(sqlx::query_as!(
         ShortLink,
-        r#"SELECT short_code AS code, original_url FROM short_urls
+        r#"SELECT id, short_code AS code, original_url FROM short_urls
          WHERE user_id = $1 AND is_active = TRUE
          ORDER BY created_at DESC"#,
         user_id
@@ -23,7 +23,7 @@ pub async fn get_link(
 ) -> Result<ShortLink, AppError> {
     sqlx::query_as!(
         ShortLink,
-        r#"SELECT short_code AS code, original_url FROM short_urls
+        r#"SELECT id, short_code AS code, original_url FROM short_urls
          WHERE user_id = $1 AND short_code = $2 AND is_active = TRUE"#,
         user_id,
         short_code
@@ -37,8 +37,10 @@ pub async fn create_link(
     pool: &PgPool,
     user_id: Uuid,
     original_url: &str,
-) -> Result<String, AppError> {
-    crate::features::urls::create_short_url(pool, user_id, original_url).await
+) -> Result<ShortLink, AppError> {
+    let code = crate::features::urls::create_short_url(pool, user_id, original_url).await?;
+
+    get_link(pool, user_id, &code).await
 }
 
 pub async fn update_link(
@@ -51,7 +53,7 @@ pub async fn update_link(
         ShortLink,
         r#"UPDATE short_urls SET original_url = $3
          WHERE user_id = $1 AND short_code = $2 AND is_active = TRUE
-         RETURNING short_code AS code, original_url"#,
+         RETURNING id, short_code AS code, original_url"#,
         user_id,
         short_code,
         original_url

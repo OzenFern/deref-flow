@@ -98,6 +98,7 @@ async fn links_support_full_crud_for_the_owner() {
         .as_str()
         .expect("code should be a string")
         .to_string();
+    assert!(created["id"].as_str().is_some(), "id should be a string");
     assert_eq!(created["original_url"], "https://example.com/original");
 
     let response = send(
