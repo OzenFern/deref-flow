@@ -3,7 +3,13 @@ name: Backend CI
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - "**.md"
+      - "**.http"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "**.http"
 
 permissions:
   contents: read

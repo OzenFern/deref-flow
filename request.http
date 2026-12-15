@@ -1,0 +1,105 @@
+### DerefFlow API — REST Client (.http) collection
+### VS Code "REST Client" extension: https://restclient.net
+###
+### After POST /auth/register or /auth/login, copy the `deref-flow-session`
+### cookie from the response Set-Cookie header into @sessionCookie below.
+
+@baseUrl = http://127.0.0.1:3000
+@sessionCookie =
+
+##########################################################################
+# Misc
+##########################################################################
+
+### Root greeting
+GET {{baseUrl}}/
+
+##########################################################################
+# Health
+##########################################################################
+
+### Liveness probe
+GET {{baseUrl}}/health/live
+
+### Readiness probe (runs SELECT 1 against PostgreSQL)
+GET {{baseUrl}}/health/ready
+
+##########################################################################
+# Auth (session cookie)
+##########################################################################
+
+### Register — returns 201 {"user_id":"..."} and sets the session cookie
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "at-least-8-chars"
+}
+
+### Login — returns 200 {"user_id":"..."} and sets the session cookie
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "at-least-8-chars"
+}
+
+### Logout — destroys the session, returns 204
+POST {{baseUrl}}/auth/logout
+Cookie: {{sessionCookie}}
+
+##########################################################################
+# Short URLs (legacy create + public redirect)
+##########################################################################
+
+### Create short URL — returns 201 {"code":"..."}
+POST {{baseUrl}}/api/v1/urls
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "url": "https://example.com/some/path"
+}
+
+### Redirect — public, returns 307 to the destination
+### Replace {code} with a short code; unknown/disabled/expired → 404
+GET {{baseUrl}}/{code}
+
+##########################################################################
+# Links (management — all require auth, scoped to the caller)
+##########################################################################
+
+### List my links — returns [{"id","code","original_url","expires_at","is_active"}]
+GET {{baseUrl}}/api/v1/links
+Cookie: {{sessionCookie}}
+
+### Create link — optional expires_at (RFC 3339, must be in the future)
+POST {{baseUrl}}/api/v1/links
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "url": "https://example.com/some/path",
+  "expires_at": "2027-01-01T00:00:00Z"
+}
+
+### Get one link
+GET {{baseUrl}}/api/v1/links/{code}
+Cookie: {{sessionCookie}}
+
+### Update link — any of url / expires_at (null clears) / is_active; at least one required
+PATCH {{baseUrl}}/api/v1/links/{code}
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "url": "https://example.com/updated",
+  "expires_at": null,
+  "is_active": true
+}
+
+### Delete link permanently — returns 204
+DELETE {{baseUrl}}/api/v1/links/{code}
+Cookie: {{sessionCookie}}
