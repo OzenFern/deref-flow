@@ -18,9 +18,9 @@ pub async fn create_url(
     State(state): State<AppState>,
     Json(payload): Json<OriginalUrl>,
 ) -> Result<(StatusCode, Json<ShortCode>), AppError> {
-    let destination = parse_destination(payload, &state.base_url)?;
+    let destination = parse_destination(&payload.url, &state.base_url)?;
 
-    let code = create_short_url(&state.db_pool, current_user.user_id, &destination).await?;
+    let code = create_short_url(&state.db_pool, current_user.user_id, &destination, None).await?;
 
     Ok((StatusCode::CREATED, Json(ShortCode { code })))
 }

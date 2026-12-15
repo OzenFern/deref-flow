@@ -1,6 +1,6 @@
 use crate::AppError;
 use rand::{RngExt, distr::Alphanumeric};
-use sqlx::PgPool;
+use sqlx::{PgPool, types::time::OffsetDateTime};
 use url::Url;
 use uuid::Uuid;
 use validator::Validate;
@@ -54,18 +54,20 @@ pub fn normalize_destination_url(destination: &str, base_url: &Url) -> Result<St
     Ok(destination.to_string())
 }
 
-pub fn parse_destination(payload: OriginalUrl, base_url: &Url) -> Result<String, AppError> {
-    let payload = OriginalUrl {
-        url: payload.url.trim().to_owned(),
-    };
-    payload.validate()?;
-    normalize_destination_url(&payload.url, base_url)
+pub fn parse_destination(url: &str, base_url: &Url) -> Result<String, AppError> {
+    let url = url.trim();
+    OriginalUrl {
+        url: url.to_owned(),
+    }
+    .validate()?;
+    normalize_destination_url(url, base_url)
 }
 
 pub async fn create_short_url(
     pool: &PgPool,
     user_id: Uuid,
     original_url: &str,
+    expires_at: Option<OffsetDateTime>,
 ) -> Result<String, AppError> {
     for _ in 0..MAX_ATTEMPTS {
         let short_code = rand_base62(CODE_LENGTH);
@@ -74,10 +76,11 @@ pub async fn create_short_url(
         }
 
         let result = sqlx::query!(
-            "INSERT INTO short_urls (user_id, short_code, original_url) VALUES ($1, $2, $3)",
+            "INSERT INTO short_urls (user_id, short_code, original_url, expires_at) VALUES ($1, $2, $3, $4)",
             user_id,
             short_code.as_str(),
-            original_url
+            original_url,
+            expires_at
         )
         .execute(pool)
         .await;
@@ -136,12 +139,7 @@ mod tests {
         is_reserved_code, is_short_code_unique_violation, normalize_destination_url,
         parse_destination, rand_base62,
     };
-    use crate::features::OriginalUrl;
     use url::Url;
-
-    fn payload(url: &str) -> OriginalUrl {
-        OriginalUrl { url: url.into() }
-    }
 
     #[test]
     fn generated_codes_have_the_requested_length_and_base62_characters() {
@@ -215,7 +213,7 @@ mod tests {
         let base_url = Url::parse("http://short.test").expect("base URL should parse");
 
         assert_eq!(
-            parse_destination(payload("  HTTPS://EXAMPLE.com/a%20b  "), &base_url)
+            parse_destination("  HTTPS://EXAMPLE.com/a%20b  ", &base_url)
                 .expect("valid destination should parse"),
             "https://example.com/a%20b"
         );
@@ -232,7 +230,7 @@ mod tests {
             "   ",
         ] {
             assert!(
-                parse_destination(payload(url), &base_url).is_err(),
+                parse_destination(url, &base_url).is_err(),
                 "{url} should be rejected"
             );
         }
@@ -242,7 +240,7 @@ mod tests {
     fn parsed_destination_rejects_urls_pointing_back_to_the_shortener() {
         let base_url = Url::parse("https://short.test").expect("base URL should parse");
 
-        assert!(parse_destination(payload("https://short.test/abc"), &base_url).is_err());
+        assert!(parse_destination("https://short.test/abc", &base_url).is_err());
     }
 
     #[test]
@@ -250,6 +248,6 @@ mod tests {
         let base_url = Url::parse("https://short.test").expect("base URL should parse");
         let too_long = format!("https://example.com/{}", "a".repeat(2048));
 
-        assert!(parse_destination(payload(&too_long), &base_url).is_err());
+        assert!(parse_destination(&too_long, &base_url).is_err());
     }
 }

@@ -24,7 +24,7 @@ sqlx = { version = "0.9", features = [
     "tls-rustls",
     "postgres",
     "uuid",
-    "chrono",
+    "time",
     "macros",
     "migrate"
 ] }

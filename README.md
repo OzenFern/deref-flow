@@ -2,7 +2,7 @@
 
 A URL shortener project with a Rust/Axum backend.
 
-> **Status: work in progress.** The backend provides registration/login/logout, health checks, authenticated short-link creation, and public redirects backed by PostgreSQL. Link management, a frontend, and analytics are still planned.
+> **Status: work in progress.** The backend provides registration/login/logout, health checks, authenticated short-link creation and management (list, update, disable, delete, optional expiry), and public redirects backed by PostgreSQL. A frontend and analytics are still planned.
 
 See the [project roadmap](ROADMAP.md) for the current snapshot, next milestone, and planned acceptance checks.
 
@@ -21,6 +21,18 @@ Session-cookie auth under `/auth`. Requests and responses are JSON; failures ret
 - `POST /api/v1/urls` requires an authenticated session and accepts `{"url":"https://example.com"}`. It returns `201` with `{"code":"..."}`. Destinations must be HTTP(S), at most 2048 characters, and must not share the configured `BASE_URL` origin.
 - `GET /{short_code}` is public and returns a temporary `307` redirect for active, unexpired links. Unknown, disabled, and expired codes return `404`.
 - Creation relies on the existing `SameSite=Lax` session cookie and JSON-only request body for CSRF mitigation; cross-origin CORS is not enabled.
+
+### Links
+
+All `/api/v1/links` routes require an authenticated session and only expose the caller's own links; anything else returns `404`. Link objects look like `{"id":"...","code":"...","original_url":"...","expires_at":"...|null","is_active":true}`.
+
+- `GET /api/v1/links` returns the caller's links, newest first. Expired links are omitted.
+- `POST /api/v1/links` accepts `{"url":"https://example.com","expires_at":"2027-01-01T00:00:00Z"}` (`expires_at` optional, must be in the future) and returns `201` with the link object.
+- `GET /api/v1/links/{code}` returns `200` with the link object.
+- `PATCH /api/v1/links/{code}` accepts any of `url`, `expires_at` (`null` clears it), and `is_active` (`false` disables without deleting). Returns `200` with the updated link; `400` when no fields are provided or `expires_at` is not in the future.
+- `DELETE /api/v1/links/{code}` permanently deletes the link and returns `204`.
+
+Expired links are excluded from management and redirect queries, and a database trigger purges them whenever `short_urls` is written to.
 
 ### Health
 

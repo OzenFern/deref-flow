@@ -3,7 +3,7 @@ mod common;
 use axum::{Router, body::Body, http::StatusCode};
 use common::{authenticated_request, json_body, json_request, request, send, session_cookie};
 use deref_flow::{AppState, app::create_app, init_db, session_layer};
-use serde_json::json;
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use url::Url;
 use uuid::Uuid;
@@ -100,6 +100,8 @@ async fn links_support_full_crud_for_the_owner() {
         .to_string();
     assert!(created["id"].as_str().is_some(), "id should be a string");
     assert_eq!(created["original_url"], "https://example.com/original");
+    assert_eq!(created["expires_at"], Value::Null);
+    assert_eq!(created["is_active"], true);
 
     let response = send(
         &context.app,
@@ -260,4 +262,147 @@ async fn links_routes_require_authentication() {
             "{method} {uri} should require authentication"
         );
     }
+}
+
+#[tokio::test]
+async fn links_support_expiry_and_disable() {
+    let Some(context) = test_context().await else {
+        eprintln!("DATABASE_URL not set, skipping links integration test");
+        return;
+    };
+    let (cookie, user_id) = register_user(&context.app).await;
+
+    let response = send(
+        &context.app,
+        authenticated_request(
+            "POST",
+            "/api/v1/links",
+            &cookie,
+            Some(json!({
+                "url": "https://example.com/past",
+                "expires_at": "2020-01-01T00:00:00Z"
+            })),
+        ),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+    let response = send(
+        &context.app,
+        authenticated_request(
+            "POST",
+            "/api/v1/links",
+            &cookie,
+            Some(json!({
+                "url": "https://example.com/expiring",
+                "expires_at": "2099-01-01T00:00:00Z"
+            })),
+        ),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::CREATED);
+    let created = json_body(response).await;
+    let code = created["code"]
+        .as_str()
+        .expect("code should be a string")
+        .to_string();
+    assert!(created["expires_at"].as_str().is_some());
+
+    let response = send(
+        &context.app,
+        authenticated_request(
+            "PATCH",
+            &format!("/api/v1/links/{code}"),
+            &cookie,
+            Some(json!({"expires_at": null})),
+        ),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(json_body(response).await["expires_at"], Value::Null);
+
+    let response = send(
+        &context.app,
+        authenticated_request(
+            "PATCH",
+            &format!("/api/v1/links/{code}"),
+            &cookie,
+            Some(json!({})),
+        ),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+
+    let response = send(
+        &context.app,
+        authenticated_request(
+            "PATCH",
+            &format!("/api/v1/links/{code}"),
+            &cookie,
+            Some(json!({"is_active": false})),
+        ),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(json_body(response).await["is_active"], false);
+
+    let response = send(
+        &context.app,
+        request("GET", &format!("/{code}"))
+            .body(Body::empty())
+            .expect("request should build"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+
+    let response = send(
+        &context.app,
+        authenticated_request(
+            "PATCH",
+            &format!("/api/v1/links/{code}"),
+            &cookie,
+            Some(json!({"is_active": true})),
+        ),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(json_body(response).await["is_active"], true);
+
+    let response = send(
+        &context.app,
+        request("GET", &format!("/{code}"))
+            .body(Body::empty())
+            .expect("request should build"),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::TEMPORARY_REDIRECT);
+
+    // Expire the link directly in the database; the cleanup trigger deletes it.
+    sqlx::query(
+        "UPDATE short_urls SET expires_at = NOW() - interval '1 hour' WHERE short_code = $1",
+    )
+    .bind(&code)
+    .execute(&context.pool)
+    .await
+    .expect("expiry update should succeed");
+
+    let remaining =
+        sqlx::query_scalar::<_, i64>("SELECT COUNT(*) FROM short_urls WHERE short_code = $1")
+            .bind(&code)
+            .fetch_one(&context.pool)
+            .await
+            .expect("count should succeed");
+    assert_eq!(
+        remaining, 0,
+        "expired link should be deleted by the trigger"
+    );
+
+    let response = send(
+        &context.app,
+        authenticated_request("GET", &format!("/api/v1/links/{code}"), &cookie, None),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+
+    cleanup_user(&context.pool, user_id).await;
 }

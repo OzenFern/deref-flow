@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM short_urls WHERE user_id = $1 AND short_code = $2",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "afa0c2233b9b5b924a0639a40504293877ce755a100cd1fef4e8a9cc698724d8"
+}

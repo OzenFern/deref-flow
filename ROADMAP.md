@@ -2,11 +2,11 @@
 
 ## Current status
 
-The repository has a Rust/Axum backend with a root greeting, liveness/readiness health endpoints, session-based authentication (register, login, logout), authenticated short-link creation, and a public redirect. PostgreSQL migrations define users and short URLs; each short URL has a required owner, a globally unique short code, a destination URL, expiry data, and an active-state field. `infra/compose.yml` provides PostgreSQL for local development.
+The repository has a Rust/Axum backend with a root greeting, liveness/readiness health endpoints, session-based authentication (register, login, logout), authenticated short-link creation, owned-link management (list, get, create, update, disable, delete) with optional expiry, and a public redirect. PostgreSQL migrations define users and short URLs; each short URL has a required owner, a globally unique short code, a destination URL, expiry data, and an active-state field. `infra/compose.yml` provides PostgreSQL for local development.
 
-SQL queries use `sqlx` compile-time-checked macros with offline metadata committed under `backend/.sqlx`, so builds work without a live database (`SQLX_OFFLINE=true`). Logging writes structured JSONL files under `backend/logs/` alongside terminal output, and the server shuts down gracefully on `Ctrl-C`/`SIGTERM`. Unit tests cover config validation, error responses, password hashing, request validation, URL normalization, health payloads, and route auth rejection (19 tests).
+SQL queries use `sqlx` compile-time-checked macros with offline metadata committed under `backend/.sqlx`, so builds work without a live database (`SQLX_OFFLINE=true`). Logging writes structured JSONL files under `backend/logs/` alongside terminal output, and the server shuts down gracefully on `Ctrl-C`/`SIGTERM`. Unit tests cover config validation, error responses, password hashing, request validation, URL normalization, expiry parsing, health payloads, and route auth rejection (27 tests). Integration tests in `backend/tests` exercise the API over HTTP — auth rejection, health, and the full links CRUD/expiry/ownership flows against a live database (9 tests).
 
-The create-and-redirect implementation is in place and the repository has no frontend directory yet. Redis, analytics, and a polished UI were not prerequisites; PostgreSQL-backed end-to-end verification remains before treating this milestone as fully validated.
+The create-manage-redirect implementation is in place and the repository has no frontend directory yet. Redis, analytics, and a polished UI were not prerequisites.
 
 ## Milestones
 
@@ -19,7 +19,7 @@ Provide authenticated short-link creation backed by PostgreSQL and a public redi
 - Invalid input, duplicate codes, unknown codes, and database failures produce defined API behavior.
 - Tests cover creation, redirect, ownership assignment, validation, and collision/error cases.
 
-### 2. Link management and correctness
+### 2. Link management and correctness — done
 
 Add owned-link listing and the required update, disable, and delete operations. Enforce ownership consistently and implement expiry behavior; document the API contract, including responses for inaccessible, disabled, and expired links.
 
@@ -59,4 +59,7 @@ Add bounded click-event processing with explicit decisions about event durabilit
 - Redirects use temporary status `307`.
 - Unknown, disabled, and expired codes all return `404`.
 - Creation trims the submitted destination, allows only HTTP(S) URLs up to 2048 characters, rejects the configured `BASE_URL` origin, and currently generates random codes only; custom aliases are not implemented.
+- `DELETE /api/v1/links/{code}` permanently removes the row; `PATCH` with `is_active: false` disables a link without deleting it.
+- `expires_at` is optional and must be in the future. Management and redirect queries exclude expired rows, and a database trigger purges expired rows whenever `short_urls` is written to.
+- Link payloads return `id`, `code`, `original_url`, `expires_at`, and `is_active`; `sqlx` date/time types use the `time` crate (`sqlx` `chrono` feature is disabled).
 - Before analytics, decide event durability, retention, and privacy requirements; before caching, define acceptable stale-data behavior.

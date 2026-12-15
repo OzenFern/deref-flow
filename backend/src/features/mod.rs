@@ -9,4 +9,4 @@ pub use health::routes::health_router;
 pub use links::links_router;
 pub use urls::urls_router;
 
-pub(crate) use urls::{OriginalUrl, parse_destination};
+pub(crate) use urls::{MAX_URL_LENGTH, parse_destination};

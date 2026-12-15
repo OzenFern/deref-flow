@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT id, short_code AS code, original_url FROM short_urls\n         WHERE user_id = $1 AND is_active = TRUE\n         ORDER BY created_at DESC",
+  "query": "SELECT id, short_code AS code, original_url, expires_at, is_active\n         FROM short_urls\n         WHERE user_id = $1 AND (expires_at IS NULL OR expires_at > NOW())\n         ORDER BY created_at DESC",
   "describe": {
     "columns": [
       {
@@ -35,6 +35,28 @@
             "name": "original_url"
           }
         }
+      },
+      {
+        "ordinal": 3,
+        "name": "expires_at",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "short_urls",
+            "name": "expires_at"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "is_active",
+        "type_info": "Bool",
+        "origin": {
+          "Table": {
+            "table": "short_urls",
+            "name": "is_active"
+          }
+        }
       }
     ],
     "parameters": {
@@ -45,8 +67,10 @@
     "nullable": [
       false,
       false,
+      false,
+      true,
       false
     ]
   },
-  "hash": "4704dc95459371f706fcbf81b8dfca91e15a9eb6be86241d1f486bad1b5f1aa7"
+  "hash": "32785608fb51866bab4a855a9f32f1f211d07b8fbb8efcee08ef58847b7030dc"
 }
