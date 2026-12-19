@@ -407,3 +407,78 @@ async fn links_support_expiry_and_disable() {
 
     cleanup_user(&context.pool, user_id).await;
 }
+
+#[tokio::test]
+async fn link_management_is_rate_limited_per_user() {
+    let Some(context) = test_context().await else {
+        eprintln!("DATABASE_URL not set, skipping links integration test");
+        return;
+    };
+    let (cookie, user_id) = register_user(&context.app).await;
+    let (other_cookie, other_id) = register_user(&context.app).await;
+
+    let mut saw_too_many_requests = false;
+    for _ in 0..60 {
+        let response = send(
+            &context.app,
+            authenticated_request("GET", "/api/v1/links", &cookie, None),
+        )
+        .await;
+
+        if response.status() == StatusCode::TOO_MANY_REQUESTS {
+            saw_too_many_requests = true;
+            break;
+        }
+    }
+    assert!(
+        saw_too_many_requests,
+        "management requests should be rate limited after the burst"
+    );
+
+    // Rate limits are keyed per user, so another user is unaffected.
+    let response = send(
+        &context.app,
+        authenticated_request("GET", "/api/v1/links", &other_cookie, None),
+    )
+    .await;
+    assert_eq!(response.status(), StatusCode::OK);
+
+    cleanup_user(&context.pool, user_id).await;
+    cleanup_user(&context.pool, other_id).await;
+}
+
+#[tokio::test]
+async fn link_creation_is_rate_limited_per_user() {
+    let Some(context) = test_context().await else {
+        eprintln!("DATABASE_URL not set, skipping links integration test");
+        return;
+    };
+    let (cookie, user_id) = register_user(&context.app).await;
+
+    for uri in ["/api/v1/links", "/api/v1/urls"] {
+        let mut saw_too_many_requests = false;
+        for _ in 0..40 {
+            let response = send(
+                &context.app,
+                authenticated_request(
+                    "POST",
+                    uri,
+                    &cookie,
+                    Some(json!({"url": "https://example.com"})),
+                ),
+            )
+            .await;
+
+            if response.status() == StatusCode::TOO_MANY_REQUESTS {
+                saw_too_many_requests = true;
+                break;
+            }
+        }
+        assert!(
+            saw_too_many_requests,
+            "{uri} creation should be rate limited after the burst"
+        );
+    }
+
+    cleanup_user(&context.pool, user_id).await;
+}

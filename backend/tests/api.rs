@@ -88,3 +88,88 @@ async fn unknown_routes_return_not_found() {
 
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
 }
+
+#[tokio::test]
+async fn register_is_rate_limited_per_ip_after_the_burst() {
+    let app = test_app();
+
+    for _ in 0..3 {
+        let request = json_request(
+            "POST",
+            "/auth/register",
+            json!({"email": "user@example.com", "password": "valid-password-123"}),
+        );
+        let response = send(&app, request).await;
+        assert_ne!(response.status(), StatusCode::TOO_MANY_REQUESTS);
+    }
+
+    let request = json_request(
+        "POST",
+        "/auth/register",
+        json!({"email": "user@example.com", "password": "valid-password-123"}),
+    );
+    let response = send(&app, request).await;
+
+    assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[tokio::test]
+async fn login_is_rate_limited_per_ip_after_the_burst() {
+    let app = test_app();
+
+    for _ in 0..5 {
+        let request = json_request(
+            "POST",
+            "/auth/login",
+            json!({"email": "user@example.com", "password": "valid-password-123"}),
+        );
+        let response = send(&app, request).await;
+        assert_ne!(response.status(), StatusCode::TOO_MANY_REQUESTS);
+    }
+
+    let request = json_request(
+        "POST",
+        "/auth/login",
+        json!({"email": "user@example.com", "password": "valid-password-123"}),
+    );
+    let response = send(&app, request).await;
+
+    assert_eq!(response.status(), StatusCode::TOO_MANY_REQUESTS);
+}
+
+#[tokio::test]
+async fn redirect_is_rate_limited_per_ip_after_the_burst() {
+    let app = test_app();
+    let mut saw_too_many_requests = false;
+
+    for _ in 0..100 {
+        let request = request("GET", "/some-short-code")
+            .body(Body::empty())
+            .expect("request should build");
+        let response = send(&app, request).await;
+
+        if response.status() == StatusCode::TOO_MANY_REQUESTS {
+            saw_too_many_requests = true;
+            break;
+        }
+    }
+
+    assert!(
+        saw_too_many_requests,
+        "redirect endpoint should rate limit after the burst"
+    );
+}
+
+#[tokio::test]
+async fn health_endpoint_is_not_rate_limited() {
+    let app = test_app();
+
+    for _ in 0..80 {
+        let request = request("GET", "/health/live")
+            .body(Body::empty())
+            .expect("request should build");
+        let response = send(&app, request).await;
+
+        assert_eq!(response.status(), StatusCode::OK);
+    }
+}
