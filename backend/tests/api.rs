@@ -11,6 +11,7 @@ use url::Url;
 fn test_state() -> AppState {
     AppState {
         db_pool: PgPoolOptions::new()
+            .acquire_timeout(std::time::Duration::from_millis(100))
             .connect_lazy("postgres://unused:unused@localhost/unused")
             .expect("lazy database pool should initialize"),
         base_url: Url::parse("http://localhost:3000").expect("base URL should parse"),
