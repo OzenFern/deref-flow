@@ -34,6 +34,18 @@ All `/api/v1/links` routes require an authenticated session and only expose the 
 
 Expired links are excluded from management and redirect queries, and a database trigger purges them whenever `short_urls` is written to.
 
+### Rate limiting
+
+Endpoints are rate limited per client (token bucket, `tower-governor`); exceeding a limit returns `429` with `Retry-After`/`x-ratelimit-after` headers. `/health/*` and `/` are unlimited.
+
+| Group | Endpoints | Key | Replenish / burst |
+| --- | --- | --- | --- |
+| Auth strict | `POST /auth/register` | IP | 30s / 3 |
+| | `POST /auth/login` | IP | 6s / 5 |
+| Link creation | `POST /api/v1/urls`, `POST /api/v1/links` | user | 2s / 20 |
+| Link management | `GET`/`PATCH`/`DELETE /api/v1/links...` | user | 1s / 30 |
+| Redirect | `GET /{short_code}` | IP | 1s / 60 |
+
 ### Health
 
 - `GET /health/live` returns `200` with `{"status":"alive","timestamp":"..."}`.

@@ -6,7 +6,8 @@ Rust/Axum API backed by PostgreSQL. See `../ROADMAP.md` for milestones and `../R
 
 - `src/app.rs` — `create_app(state, session_layer)` composes all routers; generic over the session store so tests can inject `MemoryStore`.
 - `src/features/<name>/` — one folder per feature (`auth`, `health`, `links`, `urls`), each with `model`/`service`/`handlers`/`routes`/`mod`. Cross-feature sharing goes through `pub(crate)` re-exports in `features/mod.rs`.
-- `src/infrastructure/` — DB pool + migrations, logging, session layer.
+- `src/infrastructure/` — DB pool + migrations, logging, session layer, `rate_limit_route` (per-route `tower-governor` limiter).
+- Rate limits live in `features/*/routes.rs`, not `app.rs`. IP-keyed routes use `PeerIpKeyExtractor`; user-keyed routes use `UserKeyExtractor` (`features/auth/key_extractor.rs`), which reads `CurrentUser` from request extensions — it only works because `route_layer(require_auth)` wraps routes *outside* the governor layer. `tests/common/mod.rs` injects `ConnectInfo` into requests so IP extraction works under `oneshot`.
 - `src/lib.rs` — public API used by integration tests (`AppState`, `AppError`, `init_db`, `session_layer`, `app::create_app`).
 - `tests/` — integration tests; shared helpers live in `tests/common/mod.rs` (`mod common;` in each test file).
 - `../request.http` — REST Client collection covering every endpoint; keep it in sync when routes change.

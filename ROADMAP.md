@@ -2,9 +2,9 @@
 
 ## Current status
 
-The repository has a Rust/Axum backend with a root greeting, liveness/readiness health endpoints, session-based authentication (register, login, logout), authenticated short-link creation, owned-link management (list, get, create, update, disable, delete) with optional expiry, and a public redirect. PostgreSQL migrations define users and short URLs; each short URL has a required owner, a globally unique short code, a destination URL, expiry data, and an active-state field. `infra/compose.yml` provides PostgreSQL for local development.
+The repository has a Rust/Axum backend with a root greeting, liveness/readiness health endpoints, session-based authentication (register, login, logout), authenticated short-link creation, owned-link management (list, get, create, update, disable, delete) with optional expiry, a public redirect, and per-endpoint rate limiting (IP-keyed for auth and redirects, user-keyed for link creation and management; health and the root route are unlimited). PostgreSQL migrations define users and short URLs; each short URL has a required owner, a globally unique short code, a destination URL, expiry data, and an active-state field. `infra/compose.yml` provides PostgreSQL for local development.
 
-SQL queries use `sqlx` compile-time-checked macros with offline metadata committed under `backend/.sqlx`, so builds work without a live database (`SQLX_OFFLINE=true`). Logging writes structured JSONL files under `backend/logs/` alongside terminal output, and the server shuts down gracefully on `Ctrl-C`/`SIGTERM`. Unit tests cover config validation, error responses, password hashing, request validation, URL normalization, expiry parsing, health payloads, and route auth rejection (27 tests). Integration tests in `backend/tests` exercise the API over HTTP — auth rejection, health, and the full links CRUD/expiry/ownership flows against a live database (9 tests).
+SQL queries use `sqlx` compile-time-checked macros with offline metadata committed under `backend/.sqlx`, so builds work without a live database (`SQLX_OFFLINE=true`). Logging writes structured JSONL files under `backend/logs/` alongside terminal output, and the server shuts down gracefully on `Ctrl-C`/`SIGTERM`. Unit tests cover config validation, error responses, password hashing, request validation, URL normalization, expiry parsing, health payloads, route auth rejection, and the user rate-limit key extractor (29 tests). Integration tests in `backend/tests` exercise the API over HTTP — auth rejection, health, rate-limit bursts and per-user isolation, and the full links CRUD/expiry/ownership flows against a live database (15 tests).
 
 The create-manage-redirect implementation is in place and the repository has no frontend directory yet. Redis, analytics, and a polished UI were not prerequisites.
 
@@ -38,7 +38,7 @@ Once the API contracts are stable, introduce a React/Vite frontend with login, a
 
 ### 4. Reliability and measured performance
 
-Establish and record a representative baseline before optimizing. Add Redis cache-aside behavior only where measurements justify it, with correct expiry/invalidation and database fallback when the cache is unavailable. Evaluate rate limiting and use k6 for repeatable before/after comparisons.
+Establish and record a representative baseline before optimizing. Add Redis cache-aside behavior only where measurements justify it, with correct expiry/invalidation and database fallback when the cache is unavailable. Tune the existing per-endpoint rate limits based on measurements and use k6 for repeatable before/after comparisons.
 
 **Done when:**
 - Baseline and follow-up measurements are reproducible and document workload and results.
@@ -62,4 +62,5 @@ Add bounded click-event processing with explicit decisions about event durabilit
 - `DELETE /api/v1/links/{code}` permanently removes the row; `PATCH` with `is_active: false` disables a link without deleting it.
 - `expires_at` is optional and must be in the future. Management and redirect queries exclude expired rows, and a database trigger purges expired rows whenever `short_urls` is written to.
 - Link payloads return `id`, `code`, `original_url`, `expires_at`, and `is_active`; `sqlx` date/time types use the `time` crate (`sqlx` `chrono` feature is disabled).
+- Rate limits use `tower-governor` token buckets applied per route in `features/*/routes.rs`: register 30s/3 and login 6s/5 per IP, link creation 2s/20 and management 1s/30 per user, redirect 1s/60 per IP; exceeded limits return `429`.
 - Before analytics, decide event durability, retention, and privacy requirements; before caching, define acceptable stale-data behavior.
