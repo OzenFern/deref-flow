@@ -1,4 +1,5 @@
 mod handlers;
+mod key_extractor;
 mod middlewares;
 mod model;
 mod password;
@@ -7,5 +8,6 @@ mod session;
 
 use handlers::{login, logout, register};
 
+pub(crate) use key_extractor::UserKeyExtractor;
 pub(crate) use middlewares::require_auth;
 pub(crate) use model::CurrentUser;

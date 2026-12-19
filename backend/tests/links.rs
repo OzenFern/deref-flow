@@ -30,7 +30,8 @@ async fn test_context() -> Option<TestContext> {
             base_url: Url::parse("http://127.0.0.1:3000").expect("base URL should parse"),
         },
         session_layer,
-    );
+    )
+    .expect("app should build");
 
     Some(TestContext { app, pool })
 }

@@ -2,6 +2,7 @@ use anyhow::{Context, Result};
 use deref_flow::{
     AppState, app::create_app, config::Config, init_db, logger, session_layer, shutdown_signal,
 };
+use std::net::SocketAddr;
 use tracing::info;
 
 #[tokio::main]
@@ -23,17 +24,20 @@ async fn main() -> Result<()> {
         base_url: config.base_url,
     };
 
-    let app = create_app(state, session_layer);
+    let app = create_app(state, session_layer)?;
 
     let listener = tokio::net::TcpListener::bind(config.server_addr)
         .await
         .context("Couldn't bind to port")?;
 
     info!("deref-flow listening on http://{}", config.server_addr);
-    axum::serve(listener, app)
-        .with_graceful_shutdown(shutdown_signal())
-        .await
-        .context("Couldn't run server")?;
+    axum::serve(
+        listener,
+        app.into_make_service_with_connect_info::<SocketAddr>(),
+    )
+    .with_graceful_shutdown(shutdown_signal())
+    .await
+    .context("Couldn't run server")?;
 
     deletion_task.abort();
 

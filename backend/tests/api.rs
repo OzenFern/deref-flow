@@ -22,6 +22,7 @@ fn test_app() -> Router {
         test_state(),
         SessionManagerLayer::new(MemoryStore::default()).with_secure(false),
     )
+    .expect("app should build")
 }
 
 #[tokio::test]

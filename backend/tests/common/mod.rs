@@ -3,10 +3,12 @@
 use axum::{
     Router,
     body::{Body, to_bytes},
+    extract::ConnectInfo,
     http::Request,
     response::Response,
 };
 use serde_json::Value;
+use std::net::SocketAddr;
 use tower::ServiceExt;
 
 pub fn request(method: &str, uri: &str) -> axum::http::request::Builder {
@@ -41,7 +43,11 @@ pub fn authenticated_request(
     builder.body(body).expect("request should build")
 }
 
-pub async fn send(app: &Router, request: Request<Body>) -> Response {
+pub async fn send(app: &Router, mut request: Request<Body>) -> Response {
+    request
+        .extensions_mut()
+        .insert(ConnectInfo(SocketAddr::from(([127, 0, 0, 1], 8080))));
+
     app.clone()
         .oneshot(request)
         .await
