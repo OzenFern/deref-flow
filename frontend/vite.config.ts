@@ -1,8 +1,6 @@
 import { defineConfig, lazyPlugins } from "vite-plus";
 import { devtools } from "@tanstack/devtools-vite";
-
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
-
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
@@ -20,6 +18,9 @@ const config = defineConfig({
     tanstackRouter({ target: "react", autoCodeSplitting: true }),
     viteReact(),
   ]),
+  staged: {
+    '*': 'vp check --fix',
+  },
 });
 
 export default config;
