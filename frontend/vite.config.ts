@@ -3,6 +3,7 @@ import { devtools } from "@tanstack/devtools-vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import path from "path";
 
 const config = defineConfig({
   fmt: {},
@@ -11,7 +12,7 @@ const config = defineConfig({
     rules: { "vite-plus/prefer-vite-plus-imports": "error" },
     options: { typeAware: true, typeCheck: true },
   },
-  resolve: { tsconfigPaths: true },
+  resolve: { tsconfigPaths: true, "@": path.resolve(__dirname, "./src") },
   plugins: lazyPlugins(() => [
     devtools(),
     tailwindcss(),
@@ -19,7 +20,7 @@ const config = defineConfig({
     viteReact(),
   ]),
   staged: {
-    '*': 'vp check --fix',
+    "*": "vp check --fix",
   },
 });
 
