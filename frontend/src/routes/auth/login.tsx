@@ -1,17 +1,18 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { loginSchema } from "#/schemas/auth.ts";
 import { AuthForm } from "#/components/form/auth-form.tsx";
-import api, { ApiError } from "#/lib/api.ts";
+import { login } from "#/lib/auth.ts";
+import { ApiError } from "#/lib/api.ts";
 
-// TODO: Complete function
-const login = async () => {
-  return await api("/login");
-};
+export const Route = createFileRoute("/auth/login")({ component: LoginPage });
 
-export const Route = createFileRoute("/auth/login")({
-  component: () => (
-    <main className="mx-auto mt-24 w-full max-w-sm px-4">
-      <h1 className="mb-6 text-2xl font-semibold">Log in</h1>
+function LoginPage() {
+  return (
+    <div className="grid gap-6">
+      <div className="grid gap-1 text-center">
+        <h1 className="text-2xl font-semibold">Log in</h1>
+        <p className="text-sm text-muted-foreground">Welcome back to DerefFlow</p>
+      </div>
       <AuthForm
         schema={loginSchema}
         action={login}
@@ -23,6 +24,12 @@ export const Route = createFileRoute("/auth/login")({
             : "Something went wrong. Try again."
         }
       />
-    </main>
-  ),
-});
+      <p className="text-center text-sm text-muted-foreground">
+        No account?{" "}
+        <Link to="/auth/register" className="text-link font-medium hover:underline">
+          Register
+        </Link>
+      </p>
+    </div>
+  );
+}
