@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { registerSchema } from "#/schemas/auth.ts";
-import { AuthForm } from "#/components/form/auth-form.tsx";
+import { AuthForm } from "#/components/forms/auth-form.tsx";
 import { register } from "#/lib/auth.ts";
 import { ApiError } from "#/lib/api.ts";
 
