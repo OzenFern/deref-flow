@@ -72,9 +72,9 @@ body {
   --card-foreground: oklch(0.145 0 0);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.145 0 0);
-  --primary: #b7410e;
+  --primary: oklch(0.535 0.163 39.5);
   --primary-foreground: oklch(0.985 0.01 90);
-  --link: #087ea4;
+  --link: oklch(0.555 0.107 228.4);
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.205 0 0);
   --muted: oklch(0.97 0 0);
@@ -108,10 +108,9 @@ body {
   --card-foreground: oklch(0.985 0 0);
   --popover: oklch(0.205 0 0);
   --popover-foreground: oklch(0.985 0 0);
-  /*TODO: Use oklch colors only*/
-  --primary: #f0875a;
+  --primary: oklch(0.729 0.142 43.3);
   --primary-foreground: oklch(0.22 0.04 55);
-  --link: #58c4dc;
+  --link: oklch(0.767 0.104 214.6);
   --secondary: oklch(0.269 0 0);
   --secondary-foreground: oklch(0.985 0 0);
   --muted: oklch(0.269 0 0);
