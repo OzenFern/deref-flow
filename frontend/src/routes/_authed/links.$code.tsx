@@ -7,12 +7,20 @@ import { Badge } from "#/components/ui/badge.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { CopyButton } from "#/components/copy-button.tsx";
 import { DeleteLinkDialog } from "#/components/dialogs/delete-link-dialog.tsx";
+import { QrCode } from "#/components/qr-code.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "#/components/ui/card.tsx";
 import { UpsertLinkDialog } from "#/components/dialogs/upsert-link-dialog.tsx";
 import { formatExpiry } from "#/lib/utils.ts";
 
 export const Route = createFileRoute("/_authed/links/$code")({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(linkQuery(params.code)),
+  loader: ({ context, params: { code } }) => context.queryClient.query(linkQuery(code)),
   component: LinkDetailPage,
 });
 
@@ -71,6 +79,16 @@ function LinkDetail({ link }: { link: ShortLink }) {
         />
         <DeleteLinkDialog link={link} />
       </div>
+
+      <Card className="max-w-xs">
+        <CardHeader>
+          <CardTitle>QR code</CardTitle>
+          <CardDescription>Scan to open the short link.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <QrCode value={shortUrl(link.code)} filename={`deref-flow-${link.code}.png`} />
+        </CardContent>
+      </Card>
     </div>
   );
 }
