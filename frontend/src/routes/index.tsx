@@ -6,8 +6,8 @@ function Home() {
   return (
     <main>
       <h1>DerefFlow</h1>
-      <Link to="/login">Log in</Link>
-      <br/>
+      <Link to="/auth/login">Log in</Link>
+      <br />
       <Link to="/dashboard">Dashboard</Link>
     </main>
   );

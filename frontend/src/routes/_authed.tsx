@@ -7,7 +7,7 @@ export const Route = createFileRoute("/_authed")({
     try {
       await context.queryClient.query(linksQuery);
     } catch (e) {
-      if (e instanceof ApiError && e.status === 401) throw redirect({ to: "/login" });
+      if (e instanceof ApiError && e.status === 401) throw redirect({ to: "/auth/login" });
       throw e;
     }
   },
