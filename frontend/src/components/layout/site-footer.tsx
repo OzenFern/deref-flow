@@ -14,10 +14,7 @@ const GithubMark = (props: ComponentProps<"svg">) => (
 export const SiteFooter = () => (
   <footer className="mt-auto border-t border-border">
     <div className="container flex flex-col gap-6 py-12">
-      <Link
-        to="/"
-        className="font-display text-2xl font-semibold tracking-display"
-      >
+      <Link to="/" className="font-display text-2xl font-semibold tracking-display">
         DerefFlow
       </Link>
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
