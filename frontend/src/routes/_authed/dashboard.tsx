@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Link2Off, Pencil, QrCode } from "lucide-react";
+import { ChevronDown, Link2Off, Pencil, QrCode } from "lucide-react";
 import { cn } from "cn";
 import { linksQuery, shortUrl, type Link as ShortLink } from "#/lib/links.ts";
 import { ApiError } from "#/lib/api.ts";
@@ -70,6 +71,47 @@ function LinkRow({ link }: { link: ShortLink }) {
   );
 }
 
+function LinkList({ links }: { links: ShortLink[] }) {
+  const [showDisabled, setShowDisabled] = useState(false);
+  const active = links.filter((l) => l.is_active);
+  const disabled = links.filter((l) => !l.is_active);
+
+  return (
+    <div className="grid gap-3">
+      {active.length === 0 && disabled.length > 0 && (
+        <p className="text-sm text-muted-foreground">No active links.</p>
+      )}
+      <ul className="grid gap-3">
+        {active.map((link) => (
+          <LinkRow key={link.id} link={link} />
+        ))}
+      </ul>
+      {disabled.length > 0 && (
+        <div>
+          <button
+            type="button"
+            aria-expanded={showDisabled}
+            onClick={() => setShowDisabled((v) => !v)}
+            className="flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <ChevronDown
+              className={cn("size-4 transition-transform", showDisabled && "rotate-180")}
+            />
+            Disabled links ({disabled.length})
+          </button>
+          {showDisabled && (
+            <ul className="mt-3 grid gap-3">
+              {disabled.map((link) => (
+                <LinkRow key={link.id} link={link} />
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function DashboardPage() {
   const query = useQuery(linksQuery);
 
@@ -111,11 +153,7 @@ function DashboardPage() {
           />
         </div>
       ) : (
-        <ul className="grid gap-3">
-          {query.data.map((link) => (
-            <LinkRow key={link.id} link={link} />
-          ))}
-        </ul>
+        <LinkList links={query.data} />
       )}
     </div>
   );

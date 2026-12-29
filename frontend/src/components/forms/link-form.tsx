@@ -9,6 +9,7 @@ import type { Link } from "#/lib/links.ts";
 export type LinkFormValues = {
   url: string;
   expires_at?: string | null;
+  is_active?: boolean;
 };
 
 const toDateTimeLocal = (iso: string | null): string => {
@@ -33,7 +34,11 @@ export const LinkForm = ({ link, onSubmit, isPending, submitLabel }: Props) => {
     formState: { errors },
   } = useForm<LinkFormInput>({
     resolver: zodResolver(linkSchema),
-    defaultValues: { url: link?.original_url ?? "", expires_at: initialExpiry },
+    defaultValues: {
+      url: link?.original_url ?? "",
+      expires_at: initialExpiry,
+      is_active: link?.is_active ?? true,
+    },
   });
 
   const submit = (values: LinkFormInput) => {
@@ -45,7 +50,11 @@ export const LinkForm = ({ link, onSubmit, isPending, submitLabel }: Props) => {
     } else {
       expires_at = new Date(values.expires_at).toISOString();
     }
-    onSubmit({ url: values.url, expires_at });
+    onSubmit({
+      url: values.url,
+      expires_at,
+      ...(link ? { is_active: values.is_active } : {}),
+    });
   };
 
   return (
@@ -74,6 +83,17 @@ export const LinkForm = ({ link, onSubmit, isPending, submitLabel }: Props) => {
           />
           <FieldError errors={[errors.expires_at]} />
         </Field>
+        {link && (
+          <Field orientation="horizontal">
+            <input
+              id="link-active"
+              type="checkbox"
+              className="mt-0.5 size-4 shrink-0 accent-primary"
+              {...register("is_active")}
+            />
+            <FieldLabel htmlFor="link-active">Link is active</FieldLabel>
+          </Field>
+        )}
         <Button type="submit" disabled={isPending}>
           {submitLabel}
         </Button>

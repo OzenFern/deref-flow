@@ -1,35 +1,26 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Gauge, Link2, QrCode, ShieldCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { SiteHeader } from "#/components/layout/site-header.tsx";
 import { SiteFooter } from "#/components/layout/site-footer.tsx";
-import { buttonVariants } from "#/components/ui/button.tsx";
-import { Card, CardDescription, CardHeader, CardTitle } from "#/components/ui/card.tsx";
-import { cn } from "cn";
 
 export const Route = createFileRoute("/about")({ component: AboutPage });
 
-const stack = [
+const facts = [
   {
-    icon: Gauge,
-    title: "Rust backend",
-    description:
-      "A lean Axum service with PostgreSQL. Short codes resolve with a single 307 redirect.",
+    title: "A Rust backend",
+    line: "An Axum service over PostgreSQL. Each short code resolves with a single 307 redirect.",
   },
   {
-    icon: Link2,
-    title: "React frontend",
-    description: "React, TypeScript, Vite, and TanStack Router/Query with Tailwind and shadcn/ui.",
+    title: "A React frontend",
+    line: "TypeScript, Vite, TanStack Router and Query, Tailwind, shadcn/ui on Base UI.",
   },
   {
-    icon: ShieldCheck,
-    title: "Privacy first",
-    description:
-      "No tracking scripts or click analytics. Your links are yours — nothing is collected.",
+    title: "No tracking",
+    line: "No analytics scripts and no click counters. The redirect log is all there is.",
   },
   {
-    icon: QrCode,
     title: "QR codes",
-    description: "Every short link gets a downloadable QR code for print and share.",
+    line: "Every link gets a downloadable QR code, generated on demand in the browser.",
   },
 ];
 
@@ -39,48 +30,47 @@ function AboutPage() {
       <SiteHeader />
 
       <main className="flex-1">
-        <section className="mx-auto grid w-full max-w-3xl gap-10 px-4 py-16">
-          <div className="grid gap-4">
-            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">About DerefFlow</h1>
-            <div className="grid gap-3 text-muted-foreground">
-              <p>
-                DerefFlow is an open-source URL shortener. It turns long, unwieldy links into short
-                codes that redirect instantly — with link management, optional expiry dates, and QR
-                codes built in.
-              </p>
-              <p>
-                It started as a capstone project to explore building a small, fast web service end
-                to end: a Rust backend with PostgreSQL for storage and a React single-page app for
-                the dashboard.
-              </p>
+        <section className="container py-16 sm:py-24">
+          <div className="grid max-w-3xl gap-6">
+            <h1>About DerefFlow</h1>
+            <p className="lead text-muted-foreground">
+              DerefFlow is an open-source URL shortener: seven-character codes, expiry dates,
+              disable switches, and QR codes.
+            </p>
+            <p className="text-muted-foreground">
+              It began as a capstone project: one Rust service and one React app, end to end. The
+              backend owns the codes and the redirects; the frontend is a dashboard for the links
+              you own.
+            </p>
+          </div>
+        </section>
+
+        <section className="container pb-20 sm:pb-24">
+          <div className="grid gap-10 lg:grid-cols-[5fr_7fr] lg:gap-16">
+            <div>
+              <h2>How it is built</h2>
+            </div>
+            <div className="border-t border-border">
+              {facts.map((f) => (
+                <div
+                  key={f.title}
+                  className="grid gap-1 border-b border-border py-6 sm:grid-cols-[10rem_1fr] sm:gap-8"
+                >
+                  <h3 className="text-base font-medium">{f.title}</h3>
+                  <p className="text-sm text-muted-foreground">{f.line}</p>
+                </div>
+              ))}
             </div>
           </div>
+        </section>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            {stack.map((item) => (
-              <Card key={item.title}>
-                <CardHeader>
-                  <item.icon className="size-5 text-link" />
-                  <CardTitle>{item.title}</CardTitle>
-                  <CardDescription>{item.description}</CardDescription>
-                </CardHeader>
-              </Card>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <Link to="/auth/register" className={cn(buttonVariants({ size: "lg" }))}>
-              Try it free
-              <ArrowRight />
+        <section className="border-t border-border bg-paper-2">
+          <div className="container flex flex-col items-start gap-6 py-14 sm:flex-row sm:items-center sm:justify-between">
+            <p className="font-display text-xl font-medium sm:text-2xl">Shorten your first link.</p>
+            <Link to="/auth/register" className="key key--primary shrink-0">
+              Get started
+              <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
-            <a
-              href="https://github.com/OzenFern/deref-flow"
-              target="_blank"
-              rel="noreferrer"
-              className={cn(buttonVariants({ variant: "outline", size: "lg" }))}
-            >
-              View on GitHub
-            </a>
           </div>
         </section>
       </main>

@@ -1,0 +1,251 @@
+/* Hallmark · shape: Workbench · genre: modern-minimal · theme: Cobalt (deal 2/3, seed derefflow-url-shortener-developers-7379·eb3566f6·2026-12-29·r0) · job: sign up · draw: dealt
+ * hero: Stage · nav: edge-aligned · footer: statement · imagery: the product built at full fidelity · signature: the ASCII traffic field
+ * axes: light/grotesk-sans/cool · posture: restrained · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, hero could be any dev tool; led with the live shortened link and the traffic field instead of a stock dashboard */
+/* Hallmark · redesign: full · kept: every link, field, handler, route and test hook · dropped: Geist faces for Familjen Grotesk / IBM Plex Sans / JetBrains Mono, rust accent for the single cobalt signal */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --font-heading: var(--font-display);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-outlier);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-link: var(--link);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: var(--radius-input);
+  --radius-md: var(--radius-input);
+  --radius-lg: var(--radius-card);
+  --radius-xl: calc(var(--radius-card) * 1.5);
+  --radius-2xl: calc(var(--radius-card) * 2);
+  --radius-3xl: calc(var(--radius-card) * 3);
+  --radius-4xl: calc(var(--radius-card) * 4);
+}
+
+:root {
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
+  --card: var(--color-paper);
+  --card-foreground: var(--color-ink);
+  --popover: var(--color-paper);
+  --popover-foreground: var(--color-ink);
+  --primary: var(--color-brand);
+  --primary-foreground: var(--color-accent-ink);
+  --link: var(--color-accent-deep);
+  --secondary: var(--color-paper-3);
+  --secondary-foreground: var(--color-ink);
+  --muted: var(--color-paper-2);
+  --muted-foreground: var(--color-ink-3);
+  --accent: var(--color-paper-3);
+  --accent-foreground: var(--color-ink);
+  --destructive: var(--color-error);
+  --border: var(--color-rule);
+  --input: var(--color-rule-2);
+  --ring: var(--color-focus);
+  --chart-1: var(--color-brand);
+  --chart-2: var(--color-ink-2);
+  --chart-3: var(--color-ink-3);
+  --chart-4: var(--color-rule-2);
+  --chart-5: var(--color-paper-3);
+  --radius: var(--radius-card);
+  --sidebar: var(--color-paper-2);
+  --sidebar-foreground: var(--color-ink);
+  --sidebar-primary: var(--color-brand);
+  --sidebar-primary-foreground: var(--color-accent-ink);
+  --sidebar-accent: var(--color-paper-3);
+  --sidebar-accent-foreground: var(--color-ink);
+  --sidebar-border: var(--color-rule);
+  --sidebar-ring: var(--color-focus);
+}
+
+.dark {
+  color-scheme: dark;
+  --color-paper: var(--color-dusk);
+  --color-paper-2: var(--color-dusk-2);
+  --color-paper-3: var(--color-dusk-3);
+  --color-ink: var(--color-graphite-ink);
+  --color-ink-2: var(--color-graphite-muted);
+  --color-ink-3: var(--color-graphite-muted);
+  --color-rule: var(--color-dusk-line);
+  --color-rule-2: var(--color-dusk-field);
+  --color-key-face: var(--color-graphite-2);
+  --color-key-edge: var(--color-dusk-key);
+  --color-accent-wash: var(--color-dusk-3);
+  --color-focus: var(--color-accent-2);
+  --color-error: var(--color-error-bright);
+  --color-success: var(--color-success-bright);
+  --color-glyph-1: var(--color-graphite-glyph-1);
+  --color-glyph-2: var(--color-graphite-glyph-2);
+  --color-glyph-3: var(--color-graphite-glyph-3);
+  --color-glyph-4: var(--color-graphite-glyph-3);
+  --background: var(--color-dusk);
+  --foreground: var(--color-graphite-ink);
+  --card: var(--color-dusk-2);
+  --card-foreground: var(--color-graphite-ink);
+  --popover: var(--color-dusk-2);
+  --popover-foreground: var(--color-graphite-ink);
+  --primary: var(--color-accent-2);
+  --primary-foreground: var(--color-graphite);
+  --link: var(--color-accent-2);
+  --secondary: var(--color-dusk-3);
+  --secondary-foreground: var(--color-graphite-ink);
+  --muted: var(--color-dusk-3);
+  --muted-foreground: var(--color-ink-3);
+  --accent: var(--color-dusk-3);
+  --accent-foreground: var(--color-graphite-ink);
+  --destructive: var(--color-error-bright);
+  --border: var(--color-dusk-line);
+  --input: var(--color-dusk-field);
+  --ring: var(--color-accent-2);
+  --chart-1: var(--color-accent-2);
+  --chart-2: var(--color-graphite-muted);
+  --chart-3: var(--color-graphite-glyph-3);
+  --chart-4: var(--color-dusk-field);
+  --chart-5: var(--color-dusk-3);
+  --sidebar: var(--color-graphite);
+  --sidebar-foreground: var(--color-graphite-ink);
+  --sidebar-primary: var(--color-accent-2);
+  --sidebar-primary-foreground: var(--color-graphite);
+  --sidebar-accent: var(--color-dusk-3);
+  --sidebar-accent-foreground: var(--color-graphite-ink);
+  --sidebar-border: var(--color-dusk-line);
+  --sidebar-ring: var(--color-accent-2);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* Cobalt controls: keycaps and cut panels (theme.md § Controls) */
+.key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  min-height: 48px;
+  padding: 0 var(--space-lg);
+  border: var(--rule-hair) solid var(--color-rule-2);
+  border-radius: var(--radius-input);
+  background: var(--color-key-face);
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-md);
+  line-height: 1;
+  box-shadow: var(--shadow-key);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform var(--dur-micro) var(--ease-out),
+    box-shadow var(--dur-micro) var(--ease-out);
+}
+.key:hover {
+  transform: translateY(-1px);
+}
+.key:active {
+  transform: translateY(3px);
+  box-shadow: var(--shadow-key-press);
+}
+.key--primary {
+  background: var(--color-brand);
+  border-color: var(--color-accent-edge);
+  color: var(--color-accent-ink);
+  box-shadow: var(--shadow-key-accent);
+}
+.key--primary:hover {
+  background: var(--color-accent-deep);
+}
+.key:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.dark .key {
+  background: var(--color-graphite-2);
+  color: var(--color-graphite-ink);
+  border-color: var(--color-dusk-key);
+  box-shadow:
+    0 3px 0 0 var(--color-dusk-deep),
+    0 6px 8px -4px var(--color-dusk-shadow),
+    inset 0 1px 0 var(--color-dusk-hi);
+}
+.dark .key:active {
+  box-shadow: inset 0 1px 2px var(--color-dusk-shadow-soft);
+}
+.dark .key--primary {
+  background: var(--color-accent-2);
+  border-color: var(--color-accent-edge);
+  color: var(--color-graphite);
+  box-shadow: var(--shadow-key-accent);
+}
+
+.cut {
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  background: var(--color-paper);
+}
+@supports (corner-shape: bevel) {
+  .cut {
+    border-radius: var(--cut-l) 4px;
+    corner-shape: bevel round bevel round;
+  }
+}
+.dark .cut {
+  background: var(--color-card);
+  border-color: var(--border);
+}
+
+.graphite {
+  background: var(--color-graphite);
+  color: var(--color-graphite-ink);
+}
+.dark .graphite {
+  background: var(--color-dusk-graphite);
+  color: var(--color-graphite-ink);
+}
+
+.mono {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+}

@@ -23,6 +23,7 @@ export const shortUrl = (code: string) => `${API_ORIGIN}/${code}`;
 export const linksQuery = queryOptions({
   queryKey: ["links"],
   queryFn: () => api<Link[]>("/api/v1/links"),
+  staleTime: 60_000,
 });
 
 export const linkQuery = (code: string) =>

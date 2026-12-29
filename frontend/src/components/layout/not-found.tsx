@@ -7,7 +7,7 @@ export const NotFound = () => (
     <p className="font-mono text-sm text-link">404</p>
     <h1 className="text-2xl font-semibold">Page not found</h1>
     <p className="text-sm text-muted-foreground">
-      The page you're looking for doesn't exist or may have been moved.
+      The page you’re looking for doesn’t exist or may have been moved.
     </p>
     <Link to="/" className={cn(buttonVariants({ variant: "outline" }))}>
       Back to home

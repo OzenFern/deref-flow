@@ -1,13 +1,11 @@
 import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
-import { linksQuery } from "#/lib/links.ts";
+import { sessionQuery } from "#/lib/session.ts";
 import { ThemeToggle } from "#/components/layout/theme-toggle.tsx";
 
 export const Route = createFileRoute("/auth")({
   beforeLoad: async ({ context }) => {
-    const links = await context.queryClient
-      .query({ ...linksQuery, retry: false })
-      .catch(() => null);
-    if (links !== null) throw redirect({ to: "/dashboard" });
+    const user = await context.queryClient.query(sessionQuery).catch(() => null);
+    if (user !== null) throw redirect({ to: "/dashboard" });
   },
   component: () => (
     <div className="flex min-h-svh flex-col">

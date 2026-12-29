@@ -44,7 +44,7 @@ export const QrCode = ({ value, filename }: Props) => {
       ) : error ? (
         <div className="flex size-56 flex-col items-center justify-center gap-2 rounded-lg border border-dashed text-muted-foreground">
           <QrCodeIcon className="size-6" />
-          <span className="text-xs">Couldn't generate QR code</span>
+          <span className="text-xs">Couldn’t generate QR code</span>
         </div>
       ) : (
         <Skeleton className="size-56" />

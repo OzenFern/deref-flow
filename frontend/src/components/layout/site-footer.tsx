@@ -12,26 +12,32 @@ const GithubMark = (props: ComponentProps<"svg">) => (
 );
 
 export const SiteFooter = () => (
-  <footer className="border-t">
-    <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-6 text-sm text-muted-foreground">
-      <span>DerefFlow</span>
-      <div className="flex items-center gap-4">
+  <footer className="mt-auto border-t border-border">
+    <div className="container flex flex-col gap-6 py-12">
+      <Link
+        to="/"
+        className="font-display text-2xl font-semibold tracking-display"
+      >
+        DerefFlow
+      </Link>
+      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
         <Link to="/about" className="hover:text-foreground">
           About
         </Link>
-        <span>
-          Made by <span className="text-foreground">OzenFern</span>
-        </span>
+        <Link to="/dashboard" className="hover:text-foreground">
+          Dashboard
+        </Link>
         <a
           href={REPO_URL}
           target="_blank"
           rel="noreferrer"
-          aria-label="DerefFlow on GitHub"
-          className="hover:text-foreground"
+          className="inline-flex items-center gap-2 hover:text-foreground"
         >
           <GithubMark className="size-4" />
+          GitHub
         </a>
-        <span className="font-mono text-xs">v{pkg.version}</span>
+        <span className="mono text-xs">v{pkg.version}</span>
+        <span>Made by OzenFern</span>
       </div>
     </div>
   </footer>

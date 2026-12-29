@@ -5,6 +5,7 @@ import { useForm, type FieldErrors, type UseFormRegister } from "react-hook-form
 import type { ReactNode } from "react";
 import type { z } from "zod";
 import { PasswordInput } from "#/components/forms/password-input.tsx";
+import { publishSession, type SessionUser } from "#/lib/session.ts";
 import { Button } from "#/components/ui/button.tsx";
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field.tsx";
 import { Input } from "#/components/ui/input.tsx";
@@ -17,7 +18,7 @@ type AuthFormValues = {
 
 type Props = {
   schema: z.ZodType<AuthFormValues, AuthFormValues>;
-  action(this: void, values: AuthFormValues): Promise<unknown>;
+  action(this: void, values: AuthFormValues): Promise<SessionUser>;
   submitLabel: string;
   passwordAutoComplete: "current-password" | "new-password";
   errorMessage: (error: Error) => string;
@@ -46,7 +47,8 @@ export const AuthForm = ({
   });
   const mutation = useMutation({
     mutationFn: (values: AuthFormValues) => action(values),
-    onSuccess: async () => {
+    onSuccess: async (user) => {
+      publishSession(user, null);
       queryClient.removeQueries();
       await navigate({ to: "/dashboard" });
     },

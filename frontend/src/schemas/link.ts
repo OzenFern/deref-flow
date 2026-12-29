@@ -24,6 +24,7 @@ export const linkSchema = z.object({
     },
     { message: "Expiry must be a future date" },
   ),
+  is_active: z.boolean().optional(),
 });
 
 export type LinkFormInput = z.infer<typeof linkSchema>;

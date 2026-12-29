@@ -1,50 +1,48 @@
 import type { ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { cn } from "cn";
-import { linksQuery } from "#/lib/links.ts";
+import { useAuth } from "#/lib/session.ts";
 import { AccountMenu } from "#/components/account-menu.tsx";
 import { ThemeToggle } from "#/components/layout/theme-toggle.tsx";
-import { buttonVariants } from "#/components/ui/button.tsx";
 import { Skeleton } from "#/components/ui/skeleton.tsx";
 
+const navLink =
+  "text-sm text-muted-foreground transition-colors duration-[var(--dur-micro)] hover:text-foreground";
+
 export const SiteHeader = ({ children }: { children?: ReactNode }) => {
-  const session = useQuery(linksQuery);
+  const { status } = useAuth();
 
   return (
-    <header className="border-b">
-      <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-4 px-4">
-        <div className="flex items-center gap-6">
-          <Link to="/" className="text-lg font-semibold tracking-tight">
+    <header className="border-b border-border">
+      <div className="container flex h-16 items-center justify-between gap-4">
+        <div className="flex items-center gap-8">
+          <Link
+            to="/"
+            className="font-display text-lg font-semibold tracking-display"
+            aria-label="DerefFlow home"
+          >
             DerefFlow
           </Link>
-          <nav className="flex items-center gap-1">
-            {session.isSuccess && (
-              <Link
-                to="/dashboard"
-                className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-              >
+          <nav className="flex items-center gap-5">
+            {status === "authenticated" && (
+              <Link to="/dashboard" className={navLink}>
                 Dashboard
               </Link>
             )}
             {children}
           </nav>
         </div>
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-2">
           <ThemeToggle />
-          {session.isPending ? (
-            <Skeleton className="size-8" />
-          ) : session.isSuccess ? (
+          {status === "pending" ? (
+            <Skeleton className="h-9 w-20" />
+          ) : status === "authenticated" ? (
             <AccountMenu />
           ) : (
             <>
-              <Link
-                to="/auth/login"
-                className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}
-              >
+              <Link to="/auth/login" className={navLink}>
                 Log in
               </Link>
-              <Link to="/auth/register" className={cn(buttonVariants({ size: "sm" }))}>
+              <Link to="/auth/register" className="key key--primary min-h-9! px-4! text-sm">
                 Get started
               </Link>
             </>
