@@ -1,35 +1,39 @@
-<!--VITE PLUS START-->
+# Frontend — DerefFlow
 
-# Using Vite+, the Unified Toolchain for the Web
+React 19 + TypeScript SPA for the DerefFlow URL shortener. See `../backend/AGENTS.md` for the API and `../ROADMAP.md` for milestones.
 
-This project is using Vite+, a unified toolchain built on top of Vite, Rolldown, Vitest, tsdown, Oxlint, Oxfmt, and Vite Task. Vite+ wraps runtime management, package management, and frontend tooling in a single global CLI called `vp`. Vite+ is distinct from Vite, and it invokes Vite through `vp dev` and `vp build`. Run `vp help` to print a list of commands and `vp <command> --help` for information about a specific command.
+Toolchain is **Vite+** (`vp` CLI wraps Vite/Rolldown/Vitest/Oxlint/Oxfmt). Docs: `node_modules/vite-plus/docs` or https://viteplus.dev/guide/.
 
-Docs are local at `node_modules/vite-plus/docs` or online at https://viteplus.dev/guide/.
+## Layout
 
-## Built-in Commands vs Scripts
+- `src/routes/` — file-based TanStack Router routes. `routeTree.gen.ts` is generated; never edit it (fmt/lint already ignore it).
+- `src/components/ui/` — shadcn-style primitives on **Base UI** (`@base-ui/react`), not Radix. Regenerate via `pnpm exec shadcn add`.
+- `src/components/{forms,layout,dialogs}/` — feature components.
+- `src/lib/` — `api.ts` (fetch wrapper + `ApiError`), `auth.ts`/`session.ts` (auth store + `sessionQuery` + `useAuth()`), `links.ts` (link queries/mutations), `theme.ts`, `utils.ts` (`cn`).
+- `src/schemas/` — zod schemas shared by forms.
+- `src/styles/` — `tokens.css` (design tokens), `styles.css` (components/utilities), `base.css` (element defaults). Imported once in `__root.tsx`.
+- `e2e/` — Playwright specs (excluded from Vitest). `src/lib/session.test.ts` is the only unit test.
 
-`vp <name>` runs a built-in command. `vp run <name>` runs a `package.json` script or a `vite.config.ts` task. Scripts cannot overwrite built-ins, so `vp dev` and `vp run dev` may do different things. Check `package.json` and `vite.config.ts` first, and run `vp run <name>` when the project defines a script or task with that name.
+## Conventions
 
-## Running Scripts
+- Imports use `#/` or `@/` aliases (both map to `src/`); `#/` is preferred and keeps the `.ts` extension (`"#/lib/links.ts"`).
+- Server state lives in TanStack Query only — `src/lib/*.ts` colocates `queryOptions`/`useMutation`. Auth session state is mirrored into a `useSyncExternalStore` store in `session.ts`; components read `useAuth()`, never re-query `/auth/me`.
+- `is_active` on links is tri-state-ish in forms: the "Link is active" checkbox only renders in edit mode.
+- CSS tokens: design tokens were renamed to avoid colliding with shadcn's `@theme inline` names — use `--color-brand`/`--color-ink-3`, never reintroduce `--color-accent`/`--color-muted` (they resolve to surfaces, not text). Dark mode swaps happen in `.dark` blocks; keep `color-scheme` in sync.
+- The Hallmark photo-slot styles in `base.css` target `[data-photo]` — do NOT change them back to bare `[data-slot]`; every shadcn component uses `data-slot` and the gradient/overflow rules will break all of them.
+- Tailwind v4 syntax: important modifier is a suffix (`px-4!`), not prefix.
+- Forms use `react-hook-form` + `@hookform/resolvers` + zod schemas from `src/schemas/`.
 
-Run TypeScript and JavaScript files with `vpx <file>`, for example `vpx ./scripts/seed.ts --dry-run`. It handles enums, decorators, JSX, and tsconfig `paths`, so do not add `tsx` or `ts-node` to run scripts. `vpx --watch <file>` reruns the file when a file it uses changes, in place of `tsx watch`. `vp node <file>` runs plain Node.js.
+## Commands
 
-## Tool Versions
+- `vp install` — install deps (pnpm; npm fails on `devEngines`).
+- `vp dev` — dev server on :5173; proxies `/api/`, `/auth/login|register|logout|me` to `API_TARGET` from `.env` (gitignored; copy `.env.example`). Navigations (`Accept: text/html`) bypass the proxy and get the SPA — don't remove the `bypass` in `vite.config.ts`.
+- `vp check` — format + lint + typecheck (run `vp check --fix` to autofix).
+- `vp test` — Vitest unit tests.
+- `vp run test:e2e` — Playwright; auto-starts the dev server (`webServer` in `playwright.config.ts`). Link specs mock the API; no backend needed.
+- `vp run generate-routes` — regenerate `routeTree.gen.ts` after adding/removing route files.
+- `vp build` — production build.
 
-Run `vp toolchain` to show versions and relationships in the active Vite+
-release. Add a tool name to select part of the graph. For example, run
-`vp toolchain vite`. Use `--global` to ignore the local `vite-plus` package. Use
-`vp why <package>` to show the package-manager dependency graph.
+## CI
 
-## Review Checklist
-
-- [ ] Run `vp install` after pulling remote changes and before getting started.
-- [ ] Run `vp check` and `vp test` to format, lint, type check and test changes.
-- [ ] Check if there are `vite.config.ts` tasks or `package.json` scripts necessary for validation, run via `vp run <script>`.
-- [ ] If setup, runtime, or package-manager behavior looks wrong, run `vp env doctor` and include its output when asking for help.
-
-<!--VITE PLUS END-->
-
-Build a TanStack Router application with a generated route tree, typed params and search schemas, route loaders, intent preloading, pending and error boundaries, and automatic code splitting. Keep shareable UI state in the URL and make every link and navigation call type-safe.
-
-Build a TanStack Query server-state layer for a TypeScript app. Use domain-shaped query keys, colocated query functions, optimistic mutations where useful, and targeted invalidation after writes. Include loading, error, empty, background-refetch, and stale-data states. Keep server data out of global client state.
+`.github/workflows/frontend-ci.yml` runs `vp check`, `vp run test`, `vp run test:e2e` on changes under `frontend/**`.
