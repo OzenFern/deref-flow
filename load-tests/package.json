@@ -1,0 +1,21 @@
+{
+  "name": "deref-flow-load-tests",
+  "version": "0.1.0",
+  "private": true,
+  "description": "k6 load testing suite for the DerefFlow API (TypeScript, native k6 runtime)",
+  "type": "module",
+  "scripts": {
+    "test:smoke": "bun scripts/k6.ts smoke",
+    "test:load": "bun scripts/k6.ts load",
+    "test:stress": "bun scripts/k6.ts stress",
+    "test:spike": "bun scripts/k6.ts spike",
+    "test:soak": "bun scripts/k6.ts soak",
+    "fmt": "bun fmt",
+    "lint": "bun lint",
+    "check": "bun check && bun lint && bun fmt --check ."
+  },
+  "devDependencies": {
+    "@types/k6": "^2.4.1",
+    "@types/node": "^26.6.12"
+  }
+}

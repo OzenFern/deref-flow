@@ -1,7 +1,10 @@
-use super::{login, logout, register};
+use super::{login, logout, me, register};
 use crate::{AppState, infrastructure::rate_limit_route};
 use anyhow::Result;
-use axum::{Router, routing::post};
+use axum::{
+    Router,
+    routing::{get, post},
+};
 use tower_governor::key_extractor::PeerIpKeyExtractor;
 
 pub fn auth_router() -> Result<Router<AppState>> {
@@ -14,5 +17,6 @@ pub fn auth_router() -> Result<Router<AppState>> {
             "/login",
             rate_limit_route(post(login), 6, 5, PeerIpKeyExtractor)?,
         )
+        .route("/me", get(me))
         .route("/logout", post(logout)))
 }

@@ -1,12 +1,13 @@
 mod common;
 
-use axum::{Router, body::Body, http::StatusCode};
-use common::{json_body, json_request, request, send};
+use axum::{Router, body::Body, http::StatusCode, routing::post};
+use common::{json_body, json_request, request, send, session_cookie};
 use deref_flow::{AppState, app::create_app};
 use serde_json::json;
 use sqlx::postgres::PgPoolOptions;
-use tower_sessions::{MemoryStore, SessionManagerLayer};
+use tower_sessions::{MemoryStore, Session, SessionManagerLayer};
 use url::Url;
+use uuid::Uuid;
 
 fn test_state() -> AppState {
     AppState {
@@ -18,12 +19,41 @@ fn test_state() -> AppState {
     }
 }
 
-fn test_app() -> Router {
+fn test_app_with_store(store: MemoryStore) -> Router {
     create_app(
         test_state(),
-        SessionManagerLayer::new(MemoryStore::default()).with_secure(false),
+        SessionManagerLayer::new(store).with_secure(false),
     )
     .expect("app should build")
+}
+
+fn test_app() -> Router {
+    test_app_with_store(MemoryStore::default())
+}
+
+/// Seeds a session holding `user_id` through a throwaway route that shares
+/// the same session store, returning the session cookie for later requests.
+async fn session_with_user(store: MemoryStore, user_id: Uuid) -> String {
+    let seed_app = Router::new()
+        .route(
+            "/seed",
+            post(move |session: Session| async move {
+                session
+                    .insert("user_id", user_id)
+                    .await
+                    .expect("session insert should succeed");
+                StatusCode::NO_CONTENT
+            }),
+        )
+        .layer(SessionManagerLayer::new(store).with_secure(false));
+
+    let request = request("POST", "/seed")
+        .body(Body::empty())
+        .expect("request should build");
+    let response = send(&seed_app, request).await;
+
+    assert_eq!(response.status(), StatusCode::NO_CONTENT);
+    session_cookie(&response)
 }
 
 #[tokio::test]
@@ -66,6 +96,51 @@ async fn register_rejects_invalid_payloads_before_touching_the_database() {
         json_body(response).await,
         json!({"error": "Invalid request data"})
     );
+}
+
+#[tokio::test]
+async fn me_rejects_requests_without_a_session() {
+    let request = request("GET", "/auth/me")
+        .body(Body::empty())
+        .expect("request should build");
+
+    let response = send(&test_app(), request).await;
+
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
+    assert_eq!(
+        json_body(response).await,
+        json!({"error": "Not authenticated"})
+    );
+}
+
+#[tokio::test]
+async fn me_returns_the_session_user() {
+    let store = MemoryStore::default();
+    let user_id = Uuid::new_v4();
+    let cookie = session_with_user(store.clone(), user_id).await;
+
+    let request = common::authenticated_request("GET", "/auth/me", &cookie, None);
+    let response = send(&test_app_with_store(store), request).await;
+
+    assert_eq!(response.status(), StatusCode::OK);
+    assert_eq!(json_body(response).await["user_id"], user_id.to_string());
+}
+
+#[tokio::test]
+async fn me_returns_401_after_logout() {
+    let store = MemoryStore::default();
+    let user_id = Uuid::new_v4();
+    let cookie = session_with_user(store.clone(), user_id).await;
+    let app = test_app_with_store(store);
+
+    let logout = common::authenticated_request("POST", "/auth/logout", &cookie, None);
+    let response = send(&app, logout).await;
+    assert_eq!(response.status(), StatusCode::NO_CONTENT);
+
+    let request = common::authenticated_request("GET", "/auth/me", &cookie, None);
+    let response = send(&app, request).await;
+
+    assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
 }
 
 #[tokio::test]

@@ -46,6 +46,10 @@ Content-Type: application/json
   "password": "at-least-8-chars"
 }
 
+### Current session — returns 200 {"user_id":"..."} or 401 when logged out
+GET {{baseUrl}}/auth/me
+Cookie: {{sessionCookie}}
+
 ### Logout — destroys the session, returns 204
 POST {{baseUrl}}/auth/logout
 Cookie: {{sessionCookie}}
