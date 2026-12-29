@@ -8,6 +8,7 @@ use anyhow::Context;
 use axum::{Json, extract::State, http::StatusCode};
 use tower_sessions::Session;
 use tracing::instrument;
+use uuid::Uuid;
 use validator::Validate;
 
 #[instrument(skip_all)]
@@ -79,6 +80,16 @@ pub async fn login(
     create_session(&session, id).await?;
 
     Ok((StatusCode::OK, Json(CurrentUser { user_id: id })))
+}
+#[instrument(skip_all)]
+pub async fn me(session: Session) -> Result<Json<CurrentUser>, AppError> {
+    let user_id = session
+        .get::<Uuid>("user_id")
+        .await
+        .map_err(|_| AppError::InternalServerError(anyhow::anyhow!("session read failed")))?
+        .ok_or(AppError::Unauthorized("Not authenticated".into()))?;
+
+    Ok(Json(CurrentUser { user_id }))
 }
 #[instrument(skip_all)]
 pub async fn logout(session: Session) -> Result<StatusCode, AppError> {
