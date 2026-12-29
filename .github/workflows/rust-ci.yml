@@ -3,15 +3,17 @@ name: Backend CI
 on:
   push:
     branches: [main]
-    paths-ignore:
-      - "**.md"
-      - "**.http"
-      - "frontend/**"
+    paths:
+      - "backend/**"
+      - ".github/workflows/rust-ci.yml"
+      - "!backend/**/*.md"
+      - "!backend/**/*.http"
   pull_request:
-    paths-ignore:
-      - "**.md"
-      - "**.http"
-      - "frontend/**"
+    paths:
+      - "backend/**"
+      - ".github/workflows/rust-ci.yml"
+      - "!backend/**/*.md"
+      - "!backend/**/*.http"
 
 permissions:
   contents: read
