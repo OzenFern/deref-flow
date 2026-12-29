@@ -1,0 +1,130 @@
+name: Load Tests
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "load-tests/**"
+      - ".github/workflows/load-tests.yml"
+      - "!**/*.md"
+      - "!backend/**/*.http"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "load-tests/**"
+      - ".github/workflows/load-tests.yml"
+      - "!**/*.md"
+      - "!backend/**/*.http"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "k6 test to run"
+        type: choice
+        options: [smoke, load, stress, spike, soak]
+        default: smoke
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: load-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DATABASE_URL: postgres://deref:deref_password@localhost:5432/deref_flow_test
+  BASE_URL: http://127.0.0.1:3000
+  SERVER_ADDRESS: 127.0.0.1:3000
+  COOKIE_SECURE: "false"
+  RUST_LOG: warn
+  SQLX_OFFLINE: "true"
+  TARGET_ENV: local
+  TEST_USER_EMAIL: k6-ci@example.com
+  TEST_USER_PASSWORD: ci-password-123
+  K6_TEST: ${{ inputs.test || 'smoke' }}
+
+jobs:
+  k6:
+    name: k6 tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:19
+        env:
+          POSTGRES_DB: deref_flow_test
+          POSTGRES_USER: deref
+          POSTGRES_PASSWORD: deref_password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U deref -d deref_flow_test"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache cargo artifacts
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: backend
+
+      - name: Install Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install k6
+        run: |
+          curl -fsSL https://github.com/grafana/k6/releases/download/v2.4.0/k6-v2.4.0-linux-amd64.tar.gz | tar -xz
+          sudo mv k6-v2.4.0-linux-amd64/k6 /usr/local/bin/k6
+
+      - name: Build backend
+        working-directory: backend
+        run: cargo build
+
+      - name: Install load-test dependencies
+        working-directory: load-tests
+        run: bun install --frozen-lockfile
+
+      - name: Start backend
+        working-directory: backend
+        run: |
+          ./target/debug/deref-flow > /tmp/backend.log 2>&1 &
+          for i in $(seq 1 30); do
+            if curl -fsS "$BASE_URL/health/live" > /dev/null; then
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "backend failed to start"
+          cat /tmp/backend.log
+          exit 1
+
+      - name: Register test user
+        run: |
+          curl -fsS -X POST "$BASE_URL/auth/register" \
+            -H 'Content-Type: application/json' \
+            -d "{\"email\":\"$TEST_USER_EMAIL\",\"password\":\"$TEST_USER_PASSWORD\"}"
+
+      - name: Run k6 tests
+        working-directory: load-tests
+        run: bun scripts/k6.ts "$K6_TEST"
+
+      - name: Backend logs
+        if: always()
+        run: |
+          if [ -f /tmp/backend.log ]; then
+            cat /tmp/backend.log
+          fi
+
+      - name: Upload k6 results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: k6-results
+          path: load-tests/results/
+          if-no-files-found: ignore
+          retention-days: 14
