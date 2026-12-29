@@ -1,7 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Link2, QrCode, Zap } from "lucide-react";
 import { cn } from "cn";
-import { ThemeToggle } from "#/components/theme-toggle.tsx";
+import { SiteHeader } from "#/components/layout/site-header.tsx";
+import { SiteFooter } from "#/components/layout/site-footer.tsx";
 import { buttonVariants } from "#/components/ui/button.tsx";
 import { Card, CardDescription, CardHeader, CardTitle } from "#/components/ui/card.tsx";
 
@@ -28,20 +29,11 @@ const features = [
 function LandingPage() {
   return (
     <div className="flex min-h-svh flex-col">
-      <header className="border-b">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between px-4">
-          <span className="text-lg font-semibold tracking-tight">DerefFlow</span>
-          <div className="flex items-center gap-1">
-            <ThemeToggle />
-            <Link to="/auth/login" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
-              Log in
-            </Link>
-            <Link to="/auth/register" className={cn(buttonVariants({ size: "sm" }))}>
-              Get started
-            </Link>
-          </div>
-        </div>
-      </header>
+      <SiteHeader>
+        <Link to="/about" className={cn(buttonVariants({ variant: "ghost", size: "sm" }))}>
+          About
+        </Link>
+      </SiteHeader>
 
       <main className="flex-1">
         <section className="mx-auto grid w-full max-w-5xl gap-10 px-4 py-16 sm:py-24">
@@ -52,8 +44,8 @@ function LandingPage() {
               beautifully short.
             </h1>
             <p className="max-w-md text-muted-foreground">
-              DerefFlow turns lengthy links into short, shareable URLs with link management,
-              expiry controls, and QR codes built in.
+              DerefFlow turns lengthy links into short, shareable URLs with link management, expiry
+              controls, and QR codes built in.
             </p>
             <div className="flex flex-wrap justify-center gap-3">
               <Link to="/auth/register" className={cn(buttonVariants({ size: "lg" }))}>
@@ -95,11 +87,7 @@ function LandingPage() {
         </section>
       </main>
 
-      <footer className="border-t">
-        <div className="mx-auto w-full max-w-5xl px-4 py-6 text-sm text-muted-foreground">
-          DerefFlow
-        </div>
-      </footer>
+      <SiteFooter />
     </div>
   );
 }

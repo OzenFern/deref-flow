@@ -1,7 +1,14 @@
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
-import { ThemeToggle } from "#/components/theme-toggle.tsx";
+import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
+import { linksQuery } from "#/lib/links.ts";
+import { ThemeToggle } from "#/components/layout/theme-toggle.tsx";
 
 export const Route = createFileRoute("/auth")({
+  beforeLoad: async ({ context }) => {
+    const links = await context.queryClient
+      .query({ ...linksQuery, retry: false })
+      .catch(() => null);
+    if (links !== null) throw redirect({ to: "/dashboard" });
+  },
   component: () => (
     <div className="flex min-h-svh flex-col">
       <header className="flex h-14 items-center justify-between px-4">

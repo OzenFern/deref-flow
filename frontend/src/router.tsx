@@ -9,7 +9,9 @@ let appRouter: AppRouter;
 
 const onAuthError = (error: unknown) => {
   if (!(error instanceof ApiError) || error.status !== 401) return;
-  if (!appRouter || appRouter.state.location.pathname.startsWith("/auth")) return;
+  if (!appRouter) return;
+  const { pathname } = appRouter.state.location;
+  if (pathname === "/" || pathname.startsWith("/auth")) return;
   queryClient.clear();
   void appRouter.navigate({ to: "/auth/login" });
 };

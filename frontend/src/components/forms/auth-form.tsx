@@ -1,19 +1,30 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldErrors, type UseFormRegister } from "react-hook-form";
+import type { ReactNode } from "react";
 import type { z } from "zod";
+import { PasswordInput } from "#/components/forms/password-input.tsx";
 import { Button } from "#/components/ui/button.tsx";
 import { Field, FieldError, FieldGroup, FieldLabel } from "#/components/ui/field.tsx";
 import { Input } from "#/components/ui/input.tsx";
-import type { LoginInput } from "#/schemas/auth.ts";
+
+type AuthFormValues = {
+  email: string;
+  password: string;
+  confirmPassword?: string;
+};
 
 type Props = {
-  schema: z.ZodType<LoginInput, LoginInput>;
-  action: (values: LoginInput) => Promise<unknown>;
+  schema: z.ZodType<AuthFormValues, AuthFormValues>;
+  action(this: void, values: AuthFormValues): Promise<unknown>;
   submitLabel: string;
   passwordAutoComplete: "current-password" | "new-password";
   errorMessage: (error: Error) => string;
+  children?: (form: {
+    register: UseFormRegister<AuthFormValues>;
+    errors: FieldErrors<AuthFormValues>;
+  }) => ReactNode;
 };
 
 export const AuthForm = ({
@@ -22,6 +33,7 @@ export const AuthForm = ({
   submitLabel,
   passwordAutoComplete,
   errorMessage,
+  children,
 }: Props) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -29,12 +41,11 @@ export const AuthForm = ({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginInput>({
+  } = useForm<AuthFormValues>({
     resolver: zodResolver(schema),
-    defaultValues: { email: "", password: "" },
   });
   const mutation = useMutation({
-    mutationFn: action,
+    mutationFn: (values: AuthFormValues) => action(values),
     onSuccess: async () => {
       queryClient.removeQueries();
       await navigate({ to: "/dashboard" });
@@ -57,15 +68,15 @@ export const AuthForm = ({
         </Field>
         <Field data-invalid={!!errors.password}>
           <FieldLabel htmlFor="password">Password</FieldLabel>
-          <Input
+          <PasswordInput
             id="password"
-            type="password"
             autoComplete={passwordAutoComplete}
             aria-invalid={!!errors.password}
             {...register("password")}
           />
           <FieldError errors={[errors.password]} />
         </Field>
+        {children?.({ register, errors })}
         {mutation.error && <FieldError>{errorMessage(mutation.error)}</FieldError>}
         <Button type="submit" disabled={mutation.isPending}>
           {submitLabel}

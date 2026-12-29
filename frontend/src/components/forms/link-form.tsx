@@ -68,6 +68,7 @@ export const LinkForm = ({ link, onSubmit, isPending, submitLabel }: Props) => {
           <Input
             id="link-expires"
             type="datetime-local"
+            min={toDateTimeLocal(new Date().toISOString())}
             aria-invalid={!!errors.expires_at}
             {...register("expires_at")}
           />

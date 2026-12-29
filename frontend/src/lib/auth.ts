@@ -18,7 +18,7 @@ export const useLogout = () => {
 
   return useMutation({
     mutationFn: logout,
-    onSuccess: async () => {
+    onSettled: async () => {
       queryClient.clear();
       await navigate({ to: "/" });
     },

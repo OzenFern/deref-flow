@@ -1,6 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { registerSchema } from "#/schemas/auth.ts";
 import { AuthForm } from "#/components/forms/auth-form.tsx";
+import { PasswordInput } from "#/components/forms/password-input.tsx";
+import { Field, FieldError, FieldLabel } from "#/components/ui/field.tsx";
 import { register } from "#/lib/auth.ts";
 import { ApiError } from "#/lib/api.ts";
 
@@ -25,7 +27,20 @@ function RegisterPage() {
           }
           return "Something went wrong. Try again.";
         }}
-      />
+      >
+        {({ register: registerField, errors }) => (
+          <Field data-invalid={!!errors.confirmPassword}>
+            <FieldLabel htmlFor="confirm-password">Confirm password</FieldLabel>
+            <PasswordInput
+              id="confirm-password"
+              autoComplete="new-password"
+              aria-invalid={!!errors.confirmPassword}
+              {...registerField("confirmPassword")}
+            />
+            <FieldError errors={[errors.confirmPassword]} />
+          </Field>
+        )}
+      </AuthForm>
       <p className="text-center text-sm text-muted-foreground">
         Already have an account?{" "}
         <Link to="/auth/login" className="text-link font-medium hover:underline">

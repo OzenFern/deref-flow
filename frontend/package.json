@@ -1,7 +1,13 @@
 {
   "name": "deref-flow-frontend",
+  "version": "0.1.0",
   "private": true,
   "description": "Frontend for DerefFlow, a URL shortener built with React and TypeScript",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/OzenFern/deref-flow.git",
+    "directory": "frontend"
+  },
   "type": "module",
   "imports": {
     "#/*": "./src/*"
@@ -23,6 +29,9 @@
     "@tanstack/react-router": "1.171.0",
     "@tanstack/react-router-devtools": "1.167.5",
     "@types/qrcode": "^1.5.6",
+    "@zxcvbn-ts/core": "^4.3.0",
+    "@zxcvbn-ts/language-common": "^4.2.0",
+    "@zxcvbn-ts/language-en": "^4.1.2",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "lucide-react": "^1.96.0",
