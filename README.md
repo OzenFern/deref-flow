@@ -1,112 +1,156 @@
 # DerefFlow
 
-[![Live](https://img.shields.io/badge/live-dreff.vercel.app-brightgreen)](https://dreff.vercel.app/)
-[![Load tests](https://github.com/OzenFern/deref-flow/actions/workflows/load-tests.yml/badge.svg)](https://github.com/OzenFern/deref-flow/actions/workflows/load-tests.yml)
-[![License: MIT](https://img.shields.io/github/license/OzenFern/deref-flow)](LICENSE)
+A full-stack URL shortener built with Rust, Axum, React and PostgreSQL.
 
-[![Rust](https://img.shields.io/badge/Rust-2024-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
-[![Axum](https://img.shields.io/badge/Axum-backend-orange?logo=rust&logoColor=white)](https://github.com/tokio-rs/axum)
-[![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![TanStack Router](https://img.shields.io/badge/TanStack-Router-FF4154?logo=reactrouter&logoColor=white)](https://tanstack.com/router)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Neon](https://img.shields.io/badge/Neon-database-00E599?logoColor=black)](https://neon.com/)
-[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
-[![Vercel](https://img.shields.io/badge/Vercel-deployed-000000?logo=vercel&logoColor=white)](https://vercel.com/)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-dreff.vercel.app-00C853?style=for-the-badge&logo=vercel&logoColor=white)](https://dreff.vercel.app/)
+[![Load Tests](https://img.shields.io/github/actions/workflow/status/OzenFern/deref-flow/load-tests.yml?branch=main&label=Load%20Tests&style=for-the-badge&logo=githubactions&logoColor=white)](https://github.com/OzenFern/deref-flow/actions/workflows/load-tests.yml)
+[![License](https://img.shields.io/github/license/OzenFern/deref-flow?style=for-the-badge)](LICENSE)
 
-A full-stack URL shortener for creating, managing and sharing short links. DerefFlow pairs a React frontend with a Rust/Axum API backed by PostgreSQL.
+![Rust](https://img.shields.io/badge/Rust-2024-000000?style=flat-square&logo=rust&logoColor=white)
+![Axum](https://img.shields.io/badge/Axum-Backend-orange?style=flat-square&logo=rust&logoColor=white)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![TanStack Router](https://img.shields.io/badge/TanStack-Router-FF4154?style=flat-square&logo=reactrouter&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white)
+![SQLx](https://img.shields.io/badge/SQLx-Rust-orange?style=flat-square)
+![Neon](https://img.shields.io/badge/Neon-PostgreSQL-00E599?style=flat-square&logo=neon&logoColor=black)
+![Vercel](https://img.shields.io/badge/Vercel-Deployment-000000?style=flat-square&logo=vercel&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square&logo=docker&logoColor=white)
 
-**Try it: [dreff.vercel.app](https://dreff.vercel.app/)**
+**[Try DerefFlow](https://dreff.vercel.app/)**
+
+DerefFlow is a URL shortening platform for creating, managing and sharing short links. It combines a React frontend with a Rust/Axum API and PostgreSQL database, with an emphasis on reliable backend operations, secure authentication and performance testing.
 
 ## Features
 
-- **Authentication:** register and sign in with secure session cookies.
-- **Link management:** create links, edit destinations, set an optional expiry, disable or delete.
-- **Sharing:** public seven-character short codes with QR codes.
-- **Reliability:** per-route rate limiting, health endpoints and load-test workflows.
+- **Authentication** — User registration and login with secure session cookies.
+- **Link management** — Create, edit, disable and delete shortened URLs.
+- **Expiration control** — Set optional expiration dates for shortened links.
+- **QR codes** — Generate QR codes for sharing shortened URLs.
+- **Public redirects** — Access destinations through unique seven-character short codes.
+- **Rate limiting** — Per-route request rate limiting.
+- **Health monitoring** — Separate liveness and readiness endpoints.
+- **Load testing** — Automated performance testing using k6 and GitHub Actions.
 
-## Stack
+## Tech Stack
 
-| Layer    | Technology                                          |
-| -------- | --------------------------------------------------- |
-| Frontend | React, TypeScript, Vite+, TanStack Router, Tailwind |
-| Backend  | Rust 2024, Axum, Tokio, SQLx                        |
-| Database | PostgreSQL (Neon in production)                     |
-| Hosting  | Vercel Services, with the backend in a container    |
-| Testing  | Rust tests, unit tests, Playwright, k6              |
+| Layer | Technology |
+|:--|:--|
+| Frontend | React, TypeScript, Vite+, TanStack Router, Tailwind CSS |
+| Backend | Rust 2024, Axum, Tokio, SQLx |
+| Database | PostgreSQL, Neon |
+| Infrastructure | Docker, Docker Compose |
+| Hosting | Vercel |
+| Testing | Rust tests, Vitest, Playwright, k6 |
 
-## Local development
+## Local Development
 
-**Requirements:** Rust, Docker with Compose, Node.js and pnpm `12.29.0`.
+### Prerequisites
 
-1. Configure the backend and start the database:
+- Rust toolchain
+- Docker with Docker Compose
+- Node.js
+- pnpm `12.29.0`
 
-   ```sh
-   cp backend/.env.example backend/.env
-   docker compose --env-file backend/.env -f infra/compose.yml up -d
-   ```
+### 1. Configure the backend
 
-2. Start the API:
+Create your backend environment file:
 
-   ```sh
-   cd backend
-   cargo run
-   ```
+```sh
+cp backend/.env.example backend/.env
+```
 
-   Migrations run automatically. The API listens on `http://127.0.0.1:3000` by default.
+Start the local PostgreSQL database:
 
-3. In another terminal, start the frontend:
+```sh
+docker compose --env-file backend/.env -f infra/compose.yml up -d
+```
 
-   ```sh
-   cd frontend
-   cp .env.example .env
-   pnpm install --frozen-lockfile
-   pnpm dev
-   ```
+### 2. Start the backend
 
-   The app runs at `http://localhost:5173` and proxies API requests to the backend.
+```sh
+cd backend
+cargo run
+```
+
+Database migrations run automatically during startup.
+
+The API listens at `http://127.0.0.1:3000` by default.
+
+### 3. Start the frontend
+
+In a separate terminal:
+
+```sh
+cd frontend
+cp .env.example .env
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+The frontend is available at `http://localhost:5173`.
+
+During local development, Vite proxies API requests to the backend.
 
 ## Testing
 
-| Command         | Directory  | Runs             |
-| --------------- | ---------- | ---------------- |
-| `cargo test`    | `backend`  | Rust tests       |
-| `pnpm test`     | `frontend` | Unit tests       |
-| `pnpm test:e2e` | `frontend` | Playwright tests |
+| Command | Directory | Description |
+|:--|:--|:--|
+| `cargo test` | `backend/` | Rust unit and integration tests |
+| `pnpm test` | `frontend/` | Frontend unit tests |
+| `pnpm test:e2e` | `frontend/` | Playwright end-to-end tests |
 
-Backend integration tests require the local PostgreSQL service. k6 scenarios live in `load-tests/`.
+Backend integration tests require the local PostgreSQL service.
 
-## API overview
+### Load Testing
 
-| Purpose         | Path                              |
-| --------------- | --------------------------------- |
-| Authentication  | `/api/v1/auth/*`                  |
+Performance testing scenarios are maintained in `load-tests/` and implemented using [k6](https://k6.io/).
+
+Automated load-test workflows are available through [GitHub Actions](https://github.com/OzenFern/deref-flow/actions/workflows/load-tests.yml).
+
+## API Overview
+
+| Purpose | Endpoint |
+|:--|:--|
+| Authentication | `/api/v1/auth/*` |
 | Link management | `/api/v1/urls`, `/api/v1/links/*` |
-| Public redirect | `/{short_code}`                   |
-| Health          | `/health/live`, `/health/ready`   |
+| Public redirects | `/{short_code}` |
+| Liveness | `/health/live` |
+| Readiness | `/health/ready` |
 
 ## Deployment
 
-The root `vercel.json` deploys the Vite frontend and the containerized Rust backend as separate services. `/api/*` and seven-character short codes route to the backend; other paths go to the frontend.
+DerefFlow is deployed using Vercel, with the frontend and containerized Rust backend configured as separate services through the root `vercel.json`.
 
-| Variable        | Notes                                                        |
-| --------------- | ------------------------------------------------------------ |
-| `DATABASE_URL`  | Connection string for a database the deployment can reach    |
-| `COOKIE_SECURE` | Set to `true`                                                |
-| `BASE_URL`      | Optional; defaults to Vercel's production URL                |
+The deployment routes API requests and seven-character short codes to the backend, while serving the frontend for application routes.
 
-The local Compose database is for development only.
+### Environment Variables
 
-## Project layout
+| Variable | Description |
+|:--|:--|
+| `DATABASE_URL` | PostgreSQL connection string |
+| `COOKIE_SECURE` | Set to `true` for secure production cookies |
+| `BASE_URL` | Optional application base URL; defaults to the production Vercel URL |
+
+The local Docker Compose database is intended for development only. Production uses PostgreSQL hosted on Neon.
+
+## Project Structure
 
 ```text
-backend/      Rust API, migrations and tests
-frontend/     React application and end-to-end tests
-infra/        Local PostgreSQL with Docker Compose
-load-tests/   k6 scenarios
+deref-flow/
+├── backend/       # Rust API, database migrations and tests
+├── frontend/      # React application and E2E tests
+├── infra/         # Local PostgreSQL with Docker Compose
+├── load-tests/    # k6 performance testing scenarios
+├── vercel.json    # Deployment and routing configuration
+└── README.md
 ```
 
-## Roadmap and license
+## Roadmap
 
-See [ROADMAP.md](ROADMAP.md) for planned work. Released under the [MIT License](LICENSE).
+See [ROADMAP.md](ROADMAP.md) for planned improvements and upcoming features.
+
+## License
+
+Distributed under the [MIT License](LICENSE).
