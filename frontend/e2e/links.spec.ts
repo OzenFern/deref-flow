@@ -43,6 +43,21 @@ async function mockApi(page: Page) {
   return { patches };
 }
 
+test("dashboard content fits narrow screens", async ({ page }) => {
+  await mockApi(page);
+  await page.setViewportSize({ width: 320, height: 780 });
+  await page.goto("/dashboard");
+
+  await expect(page.getByRole("heading", { name: "Links" })).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+      ),
+    )
+    .toBe(true);
+});
+
 test("edit dialog can disable and re-enable a link", async ({ page }) => {
   const { patches } = await mockApi(page);
   await page.goto("/dashboard");

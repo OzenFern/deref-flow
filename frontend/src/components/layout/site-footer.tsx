@@ -13,28 +13,40 @@ const GithubMark = (props: ComponentProps<"svg">) => (
 
 export const SiteFooter = () => (
   <footer className="mt-auto border-t border-border">
-    <div className="container flex flex-col gap-6 py-12">
+    <div className="container flex flex-col gap-6 py-8 sm:py-10">
       <Link to="/" className="font-display text-2xl font-semibold tracking-display">
         DerefFlow
       </Link>
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
-        <Link to="/about" className="hover:text-foreground">
-          About
-        </Link>
-        <Link to="/dashboard" className="hover:text-foreground">
-          Dashboard
-        </Link>
-        <a
-          href={REPO_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-2 hover:text-foreground"
-        >
-          <GithubMark className="size-4" />
-          GitHub
-        </a>
-        <span className="mono text-xs">v{pkg.version}</span>
-        <span>Made by OzenFern</span>
+      <div className="flex flex-col gap-4 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-3">
+            <li>
+              <Link to="/about" className="hover:text-foreground">
+                About
+              </Link>
+            </li>
+            <li>
+              <Link to="/dashboard" className="hover:text-foreground">
+                Dashboard
+              </Link>
+            </li>
+            <li>
+              <a
+                href={REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 hover:text-foreground"
+              >
+                <GithubMark className="size-4" />
+                GitHub
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="mono text-xs">v{pkg.version}</span>
+          <span>Made by OzenFern</span>
+        </div>
       </div>
     </div>
   </footer>

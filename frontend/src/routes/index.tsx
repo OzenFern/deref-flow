@@ -63,7 +63,7 @@ function LandingPage() {
             <div className="relative min-h-105 overflow-hidden rounded-card border border-rule lg:min-h-140">
               <AsciiField className="absolute inset-0" />
               <div className="absolute inset-x-0 bottom-0 border-t border-rule bg-paper p-5">
-                <div className="mono flex items-baseline gap-3 text-sm">
+                <div className="mono grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-baseline gap-x-2 text-sm sm:gap-x-3">
                   <span className="font-medium text-link">/{sampleLinks[0].code}</span>
                   <span className="text-muted-foreground" aria-hidden="true">
                     →
@@ -112,7 +112,10 @@ function LandingPage() {
                 </div>
                 <div className="divide-y divide-graphite-2">
                   {sampleLinks.map((l) => (
-                    <div key={l.code} className="flex items-baseline gap-3 px-5 py-3.5">
+                    <div
+                      key={l.code}
+                      className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-baseline gap-x-2 px-3 py-3.5 sm:gap-x-3 sm:px-5"
+                    >
                       <span className="mono text-sm text-accent-2">/{l.code}</span>
                       <span className="text-graphite-muted" aria-hidden="true">
                         →
