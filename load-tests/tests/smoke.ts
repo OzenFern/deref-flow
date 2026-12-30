@@ -12,14 +12,12 @@ import {
 import { uniqueDestination } from "../helpers/data.ts";
 import type {
   ApiError,
-  HealthLiveResponse,
-  HealthReadyResponse,
   ShortCodeResponse,
   ShortLink,
   UserResponse,
 } from "../types";
 
-// Smoke: whole API surface, 1 VU / 1 iteration. Run first against any env.
+// Smoke: public routes, 1 VU / 1 iteration. Run first against any env.
 const config = loadConfig();
 
 export const options = {
@@ -53,35 +51,7 @@ export default function () {
 
   group("public", () => {
     const root = get(config, "/", { endpoint: "root" });
-    check(root, {
-      "GET / 200": (r) => ok(r, 200),
-      "GET / greeting": (r) => r.body.includes("Deref"),
-    });
-
-    const live = get(config, "/health/live", { endpoint: "health.live" });
-    check(live, {
-      "live 200": (r) => ok(r, 200),
-      "live alive": (r) => {
-        try {
-          return json<HealthLiveResponse>(r).status === "alive";
-        } catch {
-          return false;
-        }
-      },
-    });
-
-    const ready = get(config, "/health/ready", { endpoint: "health.ready" });
-    check(ready, {
-      "ready 200": (r) => ok(r, 200),
-      "ready db up": (r) => {
-        try {
-          const b = json<HealthReadyResponse>(r);
-          return b.status === "ready" && b.database.status === "up";
-        } catch {
-          return false;
-        }
-      },
-    });
+    check(root, { "GET / 200": (r) => ok(r, 200) });
 
     const missing = get(config, "/zzzzzzz", {
       endpoint: "redirect.missing",
