@@ -1,77 +1,112 @@
 # DerefFlow
 
-A URL shortener project with a Rust/Axum backend.
+[![Live](https://img.shields.io/badge/live-dreff.vercel.app-brightgreen)](https://dreff.vercel.app/)
+[![Load tests](https://github.com/OzenFern/deref-flow/actions/workflows/load-tests.yml/badge.svg)](https://github.com/OzenFern/deref-flow/actions/workflows/load-tests.yml)
+[![License: MIT](https://img.shields.io/github/license/OzenFern/deref-flow)](LICENSE)
 
-> **Status: work in progress.** The app includes a React frontend and a Rust/Axum backend with registration/login/logout, health checks, authenticated short-link creation and management (list, update, disable, delete, optional expiry), and public redirects backed by PostgreSQL. Analytics are still planned.
+[![Rust](https://img.shields.io/badge/Rust-2024-000000?logo=rust&logoColor=white)](https://www.rust-lang.org/)
+[![Axum](https://img.shields.io/badge/Axum-backend-orange?logo=rust&logoColor=white)](https://github.com/tokio-rs/axum)
+[![React](https://img.shields.io/badge/React-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TanStack Router](https://img.shields.io/badge/TanStack-Router-FF4154?logo=reactrouter&logoColor=white)](https://tanstack.com/router)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Neon](https://img.shields.io/badge/Neon-database-00E599?logoColor=black)](https://neon.com/)
+[![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Vercel](https://img.shields.io/badge/Vercel-deployed-000000?logo=vercel&logoColor=white)](https://vercel.com/)
 
-See the [project roadmap](ROADMAP.md) for the current snapshot, next milestone, and planned acceptance checks.
+A full-stack URL shortener for creating, managing and sharing short links. DerefFlow pairs a React frontend with a Rust/Axum API backed by PostgreSQL.
 
-## Implemented API
+**Try it: [dreff.vercel.app](https://dreff.vercel.app/)**
 
-### Auth
+## Features
 
-Session-cookie auth under `/api/v1/auth`. Requests and responses are JSON; failures return `{"error":"..."}`.
+- **Authentication:** register and sign in with secure session cookies.
+- **Link management:** create links, edit destinations, set an optional expiry, disable or delete.
+- **Sharing:** public seven-character short codes with QR codes.
+- **Reliability:** per-route rate limiting, health endpoints and load-test workflows.
 
-- `POST /api/v1/auth/register` accepts `{"email":"user@example.com","password":"at-least-8-chars"}` and returns `201` with `{"user_id":"..."}`. Duplicate emails return `409`.
-- `POST /api/v1/auth/login` accepts the same shape and returns `200` with `{"user_id":"..."}`. Bad credentials return `401`.
-- `POST /api/v1/auth/logout` destroys the session and returns `204`.
-- `GET /api/v1/auth/me` returns `{"user_id":"..."}` or `401` when logged out.
+## Stack
 
-### URLs
+| Layer    | Technology                                          |
+| -------- | --------------------------------------------------- |
+| Frontend | React, TypeScript, Vite+, TanStack Router, Tailwind |
+| Backend  | Rust 2024, Axum, Tokio, SQLx                        |
+| Database | PostgreSQL (Neon in production)                     |
+| Hosting  | Vercel Services, with the backend in a container    |
+| Testing  | Rust tests, unit tests, Playwright, k6              |
 
-- `POST /api/v1/urls` requires an authenticated session and accepts `{"url":"https://example.com"}`. It returns `201` with `{"code":"..."}`. Destinations must be HTTP(S), at most 2048 characters, and must not share the configured `BASE_URL` origin.
-- `GET /{short_code}` is public and returns a temporary `307` redirect for active, unexpired links. Unknown, disabled, and expired codes return `404`.
-- Creation relies on the existing `SameSite=Lax` session cookie and JSON-only request body for CSRF mitigation; cross-origin CORS is not enabled.
+## Local development
 
-### Links
+**Requirements:** Rust, Docker with Compose, Node.js and pnpm `12.29.0`.
 
-All `/api/v1/links` routes require an authenticated session and only expose the caller's own links; anything else returns `404`. Link objects look like `{"id":"...","code":"...","original_url":"...","expires_at":"...|null","is_active":true}`.
+1. Configure the backend and start the database:
 
-- `GET /api/v1/links` returns the caller's links, newest first. Expired links are omitted.
-- `POST /api/v1/links` accepts `{"url":"https://example.com","expires_at":"2027-01-01T00:00:00Z"}` (`expires_at` optional, must be in the future) and returns `201` with the link object.
-- `GET /api/v1/links/{code}` returns `200` with the link object.
-- `PATCH /api/v1/links/{code}` accepts any of `url`, `expires_at` (`null` clears it), and `is_active` (`false` disables without deleting). Returns `200` with the updated link; `400` when no fields are provided or `expires_at` is not in the future.
-- `DELETE /api/v1/links/{code}` permanently deletes the link and returns `204`.
+   ```sh
+   cp backend/.env.example backend/.env
+   docker compose --env-file backend/.env -f infra/compose.yml up -d
+   ```
 
-Expired links are excluded from management and redirect queries, and a database trigger purges them whenever `short_urls` is written to.
+2. Start the API:
 
-### Rate limiting
+   ```sh
+   cd backend
+   cargo run
+   ```
 
-Endpoints are rate limited per client (token bucket, `tower-governor`); exceeding a limit returns `429` with `Retry-After`/`x-ratelimit-after` headers. `/health/*` and `/` are unlimited.
+   Migrations run automatically. The API listens on `http://127.0.0.1:3000` by default.
 
-| Group | Endpoints | Key | Replenish / burst |
-| --- | --- | --- | --- |
-| Auth strict | `POST /api/v1/auth/register` | IP | 30s / 3 |
-| | `POST /api/v1/auth/login` | IP | 6s / 5 |
-| Link creation | `POST /api/v1/urls`, `POST /api/v1/links` | user | 2s / 20 |
-| Link management | `GET`/`PATCH`/`DELETE /api/v1/links...` | user | 1s / 30 |
-| Redirect | `GET /{short_code}` | IP | 1s / 60 |
+3. In another terminal, start the frontend:
 
-### Health
+   ```sh
+   cd frontend
+   cp .env.example .env
+   pnpm install --frozen-lockfile
+   pnpm dev
+   ```
 
-- `GET /health/live` returns `200` with `{"status":"alive","timestamp":"..."}`.
-- `GET /health/ready` runs `SELECT 1` against PostgreSQL and returns `200`/`503` with `{"status":"ready"|"not_ready","timestamp":"...","database":{"status":"up"|"down","latency_ms":N}}`.
+   The app runs at `http://localhost:5173` and proxies API requests to the backend.
 
-## Project structure
+## Testing
+
+| Command         | Directory  | Runs             |
+| --------------- | ---------- | ---------------- |
+| `cargo test`    | `backend`  | Rust tests       |
+| `pnpm test`     | `frontend` | Unit tests       |
+| `pnpm test:e2e` | `frontend` | Playwright tests |
+
+Backend integration tests require the local PostgreSQL service. k6 scenarios live in `load-tests/`.
+
+## API overview
+
+| Purpose         | Path                              |
+| --------------- | --------------------------------- |
+| Authentication  | `/api/v1/auth/*`                  |
+| Link management | `/api/v1/urls`, `/api/v1/links/*` |
+| Public redirect | `/{short_code}`                   |
+| Health          | `/health/live`, `/health/ready`   |
+
+## Deployment
+
+The root `vercel.json` deploys the Vite frontend and the containerized Rust backend as separate services. `/api/*` and seven-character short codes route to the backend; other paths go to the frontend.
+
+| Variable        | Notes                                                        |
+| --------------- | ------------------------------------------------------------ |
+| `DATABASE_URL`  | Connection string for a database the deployment can reach    |
+| `COOKIE_SECURE` | Set to `true`                                                |
+| `BASE_URL`      | Optional; defaults to Vercel's production URL                |
+
+The local Compose database is for development only.
+
+## Project layout
 
 ```text
-deref-flow/
-├── backend/    # Rust/Axum API, PostgreSQL migrations, sqlx offline query data, and tests
-└── infra/      # Docker Compose for local PostgreSQL
+backend/      Rust API, migrations and tests
+frontend/     React application and end-to-end tests
+infra/        Local PostgreSQL with Docker Compose
+load-tests/   k6 scenarios
 ```
 
-## Getting started
+## Roadmap and license
 
-1. Copy `backend/.env.example` to `backend/.env` and adjust values. `BASE_URL` must be the public HTTP(S) origin of the shortener (used to reject self-referential destinations); set `COOKIE_SECURE=true` when serving over HTTPS.
-2. Start PostgreSQL: `docker compose -f infra/compose.yml up -d` (uses the `POSTGRES_*` variables).
-3. Run the API: `cargo run --manifest-path backend/Cargo.toml`. Migrations run automatically on startup.
-
-SQL queries are compile-time checked. With `DATABASE_URL` reachable, `cargo check` verifies them against the live database; `backend/.sqlx` contains offline metadata so `SQLX_OFFLINE=true cargo check` also works. After changing a query, regenerate the offline metadata with `cd backend && cargo sqlx prepare`.
-
-## Vercel deployment
-
-The root `vercel.json` defines a Vite frontend and a containerized Rust backend. The backend receives `/api/*` requests and generated seven-character short-code paths; other paths are routed to the frontend. The backend defaults `BASE_URL` to `https://` plus Vercel's `VERCEL_PROJECT_PRODUCTION_URL`; set `BASE_URL` only to override that origin. Set `DATABASE_URL` and `COOKIE_SECURE=true` in the Vercel project environment. The database must be reachable from Vercel; the local Compose database is not deployed.
-
-## License
-
-Released under [MIT License](LICENSE).
+See [ROADMAP.md](ROADMAP.md) for planned work. Released under the [MIT License](LICENSE).
