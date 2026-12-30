@@ -8,7 +8,7 @@ export const sessionQuery = queryOptions({
   queryKey: ["session"],
   queryFn: async (): Promise<SessionUser | null> => {
     try {
-      return await api<SessionUser>("/auth/me");
+      return await api<SessionUser>("/api/v1/auth/me");
     } catch (error) {
       if (error instanceof ApiError && error.status === 401) return null;
       throw error;

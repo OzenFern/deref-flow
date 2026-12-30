@@ -10,7 +10,7 @@ const link = {
 
 /** Mocks the session and links API so dashboard specs run without a backend. */
 async function mockApi(page: Page) {
-  await page.route("**/auth/me", (route) =>
+  await page.route("**/api/v1/auth/me", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",
@@ -82,7 +82,7 @@ test("edit dialog can disable and re-enable a link", async ({ page }) => {
 });
 
 test("disabled links start collapsed and expand on toggle", async ({ page }) => {
-  await page.route("**/auth/me", (route) =>
+  await page.route("**/api/v1/auth/me", (route) =>
     route.fulfill({
       status: 200,
       contentType: "application/json",

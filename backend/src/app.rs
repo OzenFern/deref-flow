@@ -18,7 +18,7 @@ where
     Ok(Router::new()
         .route("/", get(|| async { "Hello, Deref Flow!" }))
         .nest("/health", health_router())
-        .nest("/auth", auth_router()?)
+        .nest("/api/v1/auth", auth_router()?)
         .merge(urls_router()?)
         .merge(links_router()?)
         .fallback(|| async { AppError::RouteNotFound })

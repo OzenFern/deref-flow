@@ -27,7 +27,7 @@ Toolchain is **Vite+** (`vp` CLI wraps Vite/Rolldown/Vitest/Oxlint/Oxfmt). Docs:
 ## Commands
 
 - `vp install` — install deps (pnpm; npm fails on `devEngines`).
-- `vp dev` — dev server on :5173; proxies `/api/`, `/auth/login|register|logout|me` to `API_TARGET` from `.env` (gitignored; copy `.env.example`). Navigations (`Accept: text/html`) bypass the proxy and get the SPA — don't remove the `bypass` in `vite.config.ts`.
+- `vp dev` — dev server on :5173; proxies `/api/` to `API_TARGET` from `.env` (gitignored; copy `.env.example`).
 - `vp check` — format + lint + typecheck (run `vp check --fix` to autofix).
 - `vp test` — Vitest unit tests.
 - `vp run test:e2e` — Playwright; auto-starts the dev server (`webServer` in `playwright.config.ts`). Link specs mock the API; no backend needed.

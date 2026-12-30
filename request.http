@@ -1,7 +1,7 @@
 ### DerefFlow API — REST Client (.http) collection
 ### VS Code "REST Client" extension: https://restclient.net
 ###
-### After POST /auth/register or /auth/login, copy the `deref-flow-session`
+### After POST /api/v1/auth/register or /api/v1/auth/login, copy the `deref-flow-session`
 ### cookie from the response Set-Cookie header into @sessionCookie below.
 
 @baseUrl = http://127.0.0.1:3000
@@ -29,7 +29,7 @@ GET {{baseUrl}}/health/ready
 ##########################################################################
 
 ### Register — returns 201 {"user_id":"..."} and sets the session cookie
-POST {{baseUrl}}/auth/register
+POST {{baseUrl}}/api/v1/auth/register
 Content-Type: application/json
 
 {
@@ -38,7 +38,7 @@ Content-Type: application/json
 }
 
 ### Login — returns 200 {"user_id":"..."} and sets the session cookie
-POST {{baseUrl}}/auth/login
+POST {{baseUrl}}/api/v1/auth/login
 Content-Type: application/json
 
 {
@@ -47,11 +47,11 @@ Content-Type: application/json
 }
 
 ### Current session — returns 200 {"user_id":"..."} or 401 when logged out
-GET {{baseUrl}}/auth/me
+GET {{baseUrl}}/api/v1/auth/me
 Cookie: {{sessionCookie}}
 
 ### Logout — destroys the session, returns 204
-POST {{baseUrl}}/auth/logout
+POST {{baseUrl}}/api/v1/auth/logout
 Cookie: {{sessionCookie}}
 
 ##########################################################################

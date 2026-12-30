@@ -47,7 +47,7 @@ test("input text and caret are visible in light mode", async ({ page }) => {
 });
 
 test("session failure shows an error banner with retry", async ({ page }) => {
-  await page.route("**/auth/me", (route) =>
+  await page.route("**/api/v1/auth/me", (route) =>
     route.fulfill({
       status: 500,
       contentType: "application/json",

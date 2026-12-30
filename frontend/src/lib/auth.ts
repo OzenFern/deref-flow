@@ -3,12 +3,12 @@ import api from "./api";
 import { publishSession, type SessionUser } from "./session";
 import type { LoginInput, RegisterInput } from "#/schemas/auth.ts";
 
-export const login = (values: LoginInput) => api<SessionUser>("/auth/login", "POST", values);
+export const login = (values: LoginInput) => api<SessionUser>("/api/v1/auth/login", "POST", values);
 
 export const register = (values: RegisterInput) =>
-  api<SessionUser>("/auth/register", "POST", values);
+  api<SessionUser>("/api/v1/auth/register", "POST", values);
 
-export const logout = () => api<void>("/auth/logout", "POST");
+export const logout = () => api<void>("/api/v1/auth/logout", "POST");
 
 export const useLogout = () => {
   const queryClient = useQueryClient();

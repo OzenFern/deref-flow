@@ -2,7 +2,7 @@
 
 A URL shortener project with a Rust/Axum backend.
 
-> **Status: work in progress.** The backend provides registration/login/logout, health checks, authenticated short-link creation and management (list, update, disable, delete, optional expiry), and public redirects backed by PostgreSQL. A frontend and analytics are still planned.
+> **Status: work in progress.** The app includes a React frontend and a Rust/Axum backend with registration/login/logout, health checks, authenticated short-link creation and management (list, update, disable, delete, optional expiry), and public redirects backed by PostgreSQL. Analytics are still planned.
 
 See the [project roadmap](ROADMAP.md) for the current snapshot, next milestone, and planned acceptance checks.
 
@@ -10,11 +10,12 @@ See the [project roadmap](ROADMAP.md) for the current snapshot, next milestone, 
 
 ### Auth
 
-Session-cookie auth under `/auth`. Requests and responses are JSON; failures return `{"error":"..."}`.
+Session-cookie auth under `/api/v1/auth`. Requests and responses are JSON; failures return `{"error":"..."}`.
 
-- `POST /auth/register` accepts `{"email":"user@example.com","password":"at-least-8-chars"}` and returns `201` with `{"user_id":"..."}`. Duplicate emails return `409`.
-- `POST /auth/login` accepts the same shape and returns `200` with `{"user_id":"..."}`. Bad credentials return `401`.
-- `POST /auth/logout` destroys the session and returns `204`.
+- `POST /api/v1/auth/register` accepts `{"email":"user@example.com","password":"at-least-8-chars"}` and returns `201` with `{"user_id":"..."}`. Duplicate emails return `409`.
+- `POST /api/v1/auth/login` accepts the same shape and returns `200` with `{"user_id":"..."}`. Bad credentials return `401`.
+- `POST /api/v1/auth/logout` destroys the session and returns `204`.
+- `GET /api/v1/auth/me` returns `{"user_id":"..."}` or `401` when logged out.
 
 ### URLs
 
@@ -40,8 +41,8 @@ Endpoints are rate limited per client (token bucket, `tower-governor`); exceedin
 
 | Group | Endpoints | Key | Replenish / burst |
 | --- | --- | --- | --- |
-| Auth strict | `POST /auth/register` | IP | 30s / 3 |
-| | `POST /auth/login` | IP | 6s / 5 |
+| Auth strict | `POST /api/v1/auth/register` | IP | 30s / 3 |
+| | `POST /api/v1/auth/login` | IP | 6s / 5 |
 | Link creation | `POST /api/v1/urls`, `POST /api/v1/links` | user | 2s / 20 |
 | Link management | `GET`/`PATCH`/`DELETE /api/v1/links...` | user | 1s / 30 |
 | Redirect | `GET /{short_code}` | IP | 1s / 60 |
@@ -66,6 +67,10 @@ deref-flow/
 3. Run the API: `cargo run --manifest-path backend/Cargo.toml`. Migrations run automatically on startup.
 
 SQL queries are compile-time checked. With `DATABASE_URL` reachable, `cargo check` verifies them against the live database; `backend/.sqlx` contains offline metadata so `SQLX_OFFLINE=true cargo check` also works. After changing a query, regenerate the offline metadata with `cd backend && cargo sqlx prepare`.
+
+## Vercel deployment
+
+The root `vercel.json` defines a Vite frontend and a containerized Rust backend. The backend receives `/api/*` requests and generated seven-character short-code paths; other paths are routed to the frontend. The backend defaults `BASE_URL` to `https://` plus Vercel's `VERCEL_PROJECT_PRODUCTION_URL`; set `BASE_URL` only to override that origin. Set `DATABASE_URL` and `COOKIE_SECURE=true` in the Vercel project environment. The database must be reachable from Vercel; the local Compose database is not deployed.
 
 ## License
 

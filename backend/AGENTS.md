@@ -18,7 +18,7 @@ Rust/Axum API backed by PostgreSQL. See `../ROADMAP.md` for milestones and `../R
 - DB access uses `sqlx::query!`/`query_as!` macros. `timestamptz` maps to `sqlx::types::time::OffsetDateTime` (the `chrono` feature is disabled); convert to `jiff::Timestamp` only at the JSON boundary.
 - `PATCH` semantics use tri-state fields: absent = unchanged, `null` = clear (needs `deserialize_with` for `Option<Option<T>>`).
 - Errors go through `AppError` (`src/errors.rs`), which maps to status codes + `{"error": "..."}`.
-- `GET /auth/me` reads only the session store — no DB — and returns `{"user_id": ...}` or 401. The frontend session store (`frontend/src/lib/session.ts`) depends on this contract; keep the shape stable.
+- `GET /api/v1/auth/me` reads only the session store — no DB — and returns `{"user_id": ...}` or 401. The frontend session store (`frontend/src/lib/session.ts`) depends on this contract; keep the shape stable.
 
 ## Commands
 

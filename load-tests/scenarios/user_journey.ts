@@ -74,7 +74,7 @@ function readsFlow(ctx: JourneyContext): void {
   const { session, fixtures } = sessionFor(ctx);
   const roll = Math.random();
   if (roll < 0.3 || !fixtures.length) {
-    const res = get(ctx.config, "/auth/me", {
+    const res = get(ctx.config, "/api/v1/auth/me", {
       endpoint: "auth.me",
       cookie: session.cookie,
     });
@@ -175,7 +175,7 @@ function miscFlow(ctx: JourneyContext): void {
     });
     check(res, { "unauth links list 401": (r) => r.status === 401 });
   } else if (roll < 0.7) {
-    const res = get(ctx.config, "/auth/me", {
+    const res = get(ctx.config, "/api/v1/auth/me", {
       endpoint: "auth.me.unauth",
       expectedStatuses: [401],
     });

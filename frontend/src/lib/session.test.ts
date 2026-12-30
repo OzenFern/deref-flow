@@ -27,7 +27,7 @@ describe("auth store", () => {
 describe("sessionQuery", () => {
   const run = () => (sessionQuery.queryFn as unknown as () => Promise<unknown>)();
 
-  it("returns the user when /auth/me succeeds", async () => {
+  it("returns the user when /api/v1/auth/me succeeds", async () => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async () => Response.json(user)),

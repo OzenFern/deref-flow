@@ -85,7 +85,7 @@ async fn live_check_reports_service_status() {
 async fn register_rejects_invalid_payloads_before_touching_the_database() {
     let request = json_request(
         "POST",
-        "/auth/register",
+        "/api/v1/auth/register",
         json!({"email": "not-an-email", "password": "short"}),
     );
 
@@ -100,7 +100,7 @@ async fn register_rejects_invalid_payloads_before_touching_the_database() {
 
 #[tokio::test]
 async fn me_rejects_requests_without_a_session() {
-    let request = request("GET", "/auth/me")
+    let request = request("GET", "/api/v1/auth/me")
         .body(Body::empty())
         .expect("request should build");
 
@@ -119,7 +119,7 @@ async fn me_returns_the_session_user() {
     let user_id = Uuid::new_v4();
     let cookie = session_with_user(store.clone(), user_id).await;
 
-    let request = common::authenticated_request("GET", "/auth/me", &cookie, None);
+    let request = common::authenticated_request("GET", "/api/v1/auth/me", &cookie, None);
     let response = send(&test_app_with_store(store), request).await;
 
     assert_eq!(response.status(), StatusCode::OK);
@@ -133,11 +133,11 @@ async fn me_returns_401_after_logout() {
     let cookie = session_with_user(store.clone(), user_id).await;
     let app = test_app_with_store(store);
 
-    let logout = common::authenticated_request("POST", "/auth/logout", &cookie, None);
+    let logout = common::authenticated_request("POST", "/api/v1/auth/logout", &cookie, None);
     let response = send(&app, logout).await;
     assert_eq!(response.status(), StatusCode::NO_CONTENT);
 
-    let request = common::authenticated_request("GET", "/auth/me", &cookie, None);
+    let request = common::authenticated_request("GET", "/api/v1/auth/me", &cookie, None);
     let response = send(&app, request).await;
 
     assert_eq!(response.status(), StatusCode::UNAUTHORIZED);
@@ -145,7 +145,7 @@ async fn me_returns_401_after_logout() {
 
 #[tokio::test]
 async fn logout_destroys_the_session_without_a_database() {
-    let request = request("POST", "/auth/logout")
+    let request = request("POST", "/api/v1/auth/logout")
         .body(Body::empty())
         .expect("request should build");
 
@@ -172,7 +172,7 @@ async fn register_is_rate_limited_per_ip_after_the_burst() {
     for _ in 0..3 {
         let request = json_request(
             "POST",
-            "/auth/register",
+            "/api/v1/auth/register",
             json!({"email": "user@example.com", "password": "valid-password-123"}),
         );
         let response = send(&app, request).await;
@@ -181,7 +181,7 @@ async fn register_is_rate_limited_per_ip_after_the_burst() {
 
     let request = json_request(
         "POST",
-        "/auth/register",
+        "/api/v1/auth/register",
         json!({"email": "user@example.com", "password": "valid-password-123"}),
     );
     let response = send(&app, request).await;
@@ -196,7 +196,7 @@ async fn login_is_rate_limited_per_ip_after_the_burst() {
     for _ in 0..5 {
         let request = json_request(
             "POST",
-            "/auth/login",
+            "/api/v1/auth/login",
             json!({"email": "user@example.com", "password": "valid-password-123"}),
         );
         let response = send(&app, request).await;
@@ -205,7 +205,7 @@ async fn login_is_rate_limited_per_ip_after_the_burst() {
 
     let request = json_request(
         "POST",
-        "/auth/login",
+        "/api/v1/auth/login",
         json!({"email": "user@example.com", "password": "valid-password-123"}),
     );
     let response = send(&app, request).await;

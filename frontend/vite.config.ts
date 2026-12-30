@@ -1,13 +1,9 @@
 import { defineConfig, lazyPlugins, loadEnv } from "vite-plus";
-import type { IncomingMessage } from "node:http";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import path from "path";
-
-const serveSpaOnNavigation = (req: IncomingMessage) =>
-  req.headers.accept?.includes("text/html") ? req.url : undefined;
 
 const config = defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
@@ -37,19 +33,6 @@ const config = defineConfig(({ mode }) => {
     server: {
       proxy: {
         "/api/": env.API_TARGET,
-        // The API auth endpoints share paths with SPA routes (/auth/login,
-        // /auth/register). Only proxy non-navigation requests so full page
-        // loads and refreshes still get the app shell.
-        "/auth/login": {
-          target: env.API_TARGET,
-          bypass: serveSpaOnNavigation,
-        },
-        "/auth/register": {
-          target: env.API_TARGET,
-          bypass: serveSpaOnNavigation,
-        },
-        "/auth/logout": env.API_TARGET,
-        "/auth/me": env.API_TARGET,
       },
     },
   };

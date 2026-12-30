@@ -20,11 +20,10 @@ impl Config {
             .parse::<SocketAddr>()
             .context("failed to parse SERVER_ADDRESS")?;
 
-        let base_url = env::var("BASE_URL").context("BASE_URL must be set")?;
-        if !is_valid_base_url(&base_url) {
-            bail!("BASE_URL must be an HTTP(S) origin without a path");
-        }
-        let base_url = Url::parse(&base_url).context("Configured BASE_URL is invalid")?;
+        let base_url = resolve_base_url(
+            env::var("BASE_URL").ok(),
+            env::var("VERCEL_PROJECT_PRODUCTION_URL").ok(),
+        )?;
 
         let database_url = env::var("DATABASE_URL").context("DATABASE_URL must be set")?;
         let rust_log = env::var("RUST_LOG").unwrap_or_else(|_| "debug,sqlx=info".to_string());
@@ -41,6 +40,19 @@ impl Config {
             cookie_secure,
         })
     }
+}
+
+fn resolve_base_url(
+    base_url: Option<String>,
+    vercel_project_production_url: Option<String>,
+) -> Result<Url> {
+    let value = base_url
+        .or_else(|| vercel_project_production_url.map(|url| format!("https://{url}")))
+        .context("BASE_URL or VERCEL_PROJECT_PRODUCTION_URL must be set")?;
+    if !is_valid_base_url(&value) {
+        bail!("BASE_URL must be an HTTP(S) origin without a path");
+    }
+    Url::parse(&value).context("Configured BASE_URL is invalid")
 }
 
 fn is_valid_base_url(value: &str) -> bool {
@@ -70,7 +82,31 @@ fn is_valid_base_url(value: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::is_valid_base_url;
+    use super::{is_valid_base_url, resolve_base_url};
+
+    #[test]
+    fn explicit_base_url_takes_precedence_over_vercel_production_url() {
+        let base_url = resolve_base_url(
+            Some("https://custom.example".to_string()),
+            Some("project.vercel.app".to_string()),
+        )
+        .expect("explicit base URL should be used");
+
+        assert_eq!(base_url.host_str(), Some("custom.example"));
+    }
+
+    #[test]
+    fn base_url_defaults_to_vercel_production_url() {
+        let base_url = resolve_base_url(None, Some("project.vercel.app".to_string()))
+            .expect("Vercel production URL should be used");
+
+        assert_eq!(base_url.as_str(), "https://project.vercel.app/");
+    }
+
+    #[test]
+    fn base_url_requires_an_explicit_or_vercel_value() {
+        assert!(resolve_base_url(None, None).is_err());
+    }
 
     #[test]
     fn base_url_must_be_a_public_http_origin() {

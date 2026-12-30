@@ -92,13 +92,13 @@ export default function () {
   });
 
   group("auth", () => {
-    const me = get(config, "/auth/me", {
+    const me = get(config, "/api/v1/auth/me", {
       endpoint: "auth.me.unauth",
       expectedStatuses: [401, 429],
     });
     check(me, { "unauth me 401": (r) => ok(r, 401) });
 
-    const bad = post(config, "/auth/login", {
+    const bad = post(config, "/api/v1/auth/login", {
       endpoint: "auth.login",
       body: { email: config.users[0].email, password: "wrong-password" },
       expectedStatuses: [401, 429],
@@ -270,7 +270,7 @@ export default function () {
   });
 
   group("logout", () => {
-    const me = get(config, "/auth/me", { endpoint: "auth.me", cookie });
+    const me = get(config, "/api/v1/auth/me", { endpoint: "auth.me", cookie });
     check(me, {
       "me user_id": (r) => {
         if (r.status === 429) return true;
@@ -282,13 +282,13 @@ export default function () {
         }
       },
     });
-    const logout = post(config, "/auth/logout", {
+    const logout = post(config, "/api/v1/auth/logout", {
       endpoint: "auth.logout",
       cookie,
       expectedStatuses: [204, 429],
     });
     check(logout, { "logout 204": (r) => ok(r, 204) });
-    const after = get(config, "/auth/me", {
+    const after = get(config, "/api/v1/auth/me", {
       endpoint: "auth.me.unauth",
       expectedStatuses: [401, 429],
     });

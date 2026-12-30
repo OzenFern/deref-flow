@@ -40,7 +40,7 @@ async fn register_user(app: &Router) -> (String, Uuid) {
     let email = format!("links-test-{}@example.com", Uuid::new_v4());
     let request = json_request(
         "POST",
-        "/auth/register",
+        "/api/v1/auth/register",
         json!({"email": email, "password": "valid-password-123"}),
     );
 

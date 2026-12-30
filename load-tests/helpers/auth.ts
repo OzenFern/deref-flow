@@ -23,7 +23,7 @@ function retryAfter(res: ApiResponse): number {
 export function login(config: TestConfig, user: TestUser): Session {
   for (let attempt = 1; attempt <= 4; attempt++) {
     // throwaway jar keeps the session cookie out of the VU's default jar
-    const res = post(config, "/auth/login", {
+    const res = post(config, "/api/v1/auth/login", {
       endpoint: "auth.login",
       body: { email: user.email, password: user.password },
       jar: new http.CookieJar(),
@@ -61,7 +61,7 @@ export function register(
   email: string,
   password: string,
 ): ApiResponse {
-  return post(config, "/auth/register", {
+  return post(config, "/api/v1/auth/register", {
     endpoint: "auth.register",
     body: { email, password },
     jar: new http.CookieJar(),
